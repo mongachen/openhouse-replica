@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open House — Five More Houses</title>
+<meta name="description" content="A pop-up booklet of houses: open it, raise the house off the page, cut it open, take it apart.">
+<style>
+  :root{--paper:#f2efe7;--ink:#231e16;--muted:#857d6e;--rule:#ddd6c8;--card:#fbf9f3;--mint:#bfe3cf;--peach:#f6cf9f}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--paper);color:var(--ink);font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;flex-direction:column;height:100vh;overflow:hidden;transition:background .8s}
+  body.inbook{background:#6d5136}
+  /* header */
+  header{display:flex;align-items:flex-start;padding:12px 20px 0}
+  .logo{font-weight:700;font-size:15px;letter-spacing:.04em;padding-top:8px;min-width:170px}
+  .logo small{display:block;font-weight:400;color:var(--muted);font-size:11px;letter-spacing:.14em}
+  body.inbook .logo{color:#f2e7d3}
+  body.inbook .logo small{color:#cbb894}
+  .vtop{flex:1;display:flex;justify-content:center}
+  .vsw{display:inline-flex;padding:4px;gap:2px;background:#f6f1e4;border:2px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:14px}
+  .vsw button{font:inherit;color:var(--ink);background:none;border:0;padding:8px 22px;min-width:92px;border-radius:999px;cursor:pointer}
+  .vsw button[aria-current]{background:var(--ink);color:#f6f1e4;cursor:default}
+  .vsw button:not([aria-current]):hover{background:rgba(35,30,22,.08)}
+  .hcredit{min-width:170px;text-align:right;font-size:11px;color:var(--muted);padding-top:10px;letter-spacing:.08em}
+  body.inbook .hcredit{color:#d8c6a4}
+  /* house nav (plate only) */
+  nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 16px 2px}
+  nav button{font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1.6px solid var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer}
+  nav button:hover{background:rgba(35,30,22,.06)}
+  nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+  body.inbook nav{display:none}
+  /* stage */
+  main{position:relative;flex:1;min-height:0}
+  #gl{position:absolute;inset:0;cursor:grab}
+  #gl:active{cursor:grabbing}
+  #gl canvas{display:block}
+  #leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .alabel{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;white-space:nowrap}
+  .alabel b{display:block;font-size:12px;letter-spacing:.08em}
+  .alabel span{font-size:11px;color:var(--muted)}
+  body.inbook .alabel span{color:#e5d9bd}
+  body.inbook .alabel{color:#f6efdd;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  /* title block (plate) */
+  .titlebox{position:absolute;top:14px;left:22px;max-width:380px;pointer-events:none}
+  .titlebox .no{font-size:11px;letter-spacing:.2em;color:var(--muted)}
+  .titlebox h1{font-size:32px;line-height:1.08;margin:4px 0 2px;font-weight:700}
+  .titlebox .place{font-size:12px;color:var(--muted);letter-spacing:.08em}
+  body.inbook .titlebox{display:none}
+  /* right column: modes + card */
+  .rightcol{position:absolute;top:14px;right:22px;width:248px;display:flex;flex-direction:column;gap:10px}
+  .modes{display:flex;flex-direction:column;gap:10px}
+  .modes button{font:inherit;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:10px 14px;cursor:pointer}
+  .modes button b{display:block;font-size:15px}
+  .modes button span{color:var(--muted);font-size:12px}
+  .modes button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+  .modes button[aria-pressed=true] span{color:#cfc8b8}
+  body.book-shut .modes{display:none}
+  #card{display:none;background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:12px 14px}
+  #card.show{display:block}
+  #card h3{margin:0 22px 6px 0;font-size:13px;letter-spacing:.1em}
+  #card p{margin:0;font-size:12.5px;line-height:1.55}
+  #cardClose{position:absolute;top:8px;right:10px;background:none;border:0;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
+  .cardwrap{position:relative}
+  /* left control panel */
+  .panel{position:absolute;left:22px;bottom:78px;width:316px;background:rgba(251,249,243,.92);border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+  .panel .intro{font-size:12.5px;line-height:1.55;margin:0}
+  .grp-label{font-size:10.5px;letter-spacing:.22em;color:var(--muted);margin-bottom:6px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:6px}
+  .btnrow button{font:inherit;font-size:12px;background:#fff;border:1.6px solid var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+  .btnrow button:hover{background:rgba(35,30,22,.06)}
+  .btnrow button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+  .wobble{display:flex;align-items:center;gap:10px}
+  .wobble input[type=range]{flex:1;accent-color:var(--ink)}
+  .wobble .val{min-width:28px;text-align:right}
+  body.book-shut .panel,body.book-print .panel{display:none}
+  body.inbook .panel{bottom:96px;left:132px}
+  /* bottom bar (plate) */
+  .bottombar{position:absolute;left:22px;right:22px;bottom:16px;display:flex;align-items:center;gap:26px}
+  .bar-group{display:flex;align-items:center;gap:10px;background:rgba(251,249,243,.92);border:2px solid var(--ink);border-radius:999px;padding:7px 16px;box-shadow:3px 3px 0 var(--ink)}
+  .bar-group .grp-label{margin:0}
+  .swatches{display:flex;gap:6px}
+  .swatches button{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);cursor:pointer;padding:0}
+  .swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+  .bar-group button.txt{font:inherit;font-size:12px;background:none;border:1.6px solid var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+  .bar-group button.txt[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+  .zoomctl{display:flex;align-items:center;gap:8px}
+  .zoomctl button{font:inherit;font-size:14px;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--ink);background:#fff;cursor:pointer;line-height:1}
+  .zoomctl .pct{min-width:44px;text-align:center}
+  .turn{margin-left:auto;display:flex;gap:18px;font-size:12.5px}
+  .turn button{font:inherit;background:none;border:0;cursor:pointer;color:var(--ink);padding:4px 2px;border-bottom:1.6px solid var(--ink)}
+  body.inbook .bottombar{display:none}
+  /* book bar (popup) */
+  .bookbar{position:absolute;left:0;right:0;bottom:18px;display:none;flex-direction:column;align-items:center;gap:10px}
+  body.inbook .bookbar{display:flex}
+  .bookbar .row{display:flex;gap:10px;align-items:center}
+  .bookbar button{font:inherit;font-size:13.5px;font-weight:700;background:#f6f1e4;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:10px 26px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+  .bookbar button.ghost{background:transparent;color:#f2e7d3;border-color:#f2e7d3;box-shadow:none;font-weight:400}
+  .bookbar button:disabled{opacity:.65;cursor:default}
+  .dots{display:flex;gap:8px}
+  .dots i{width:9px;height:9px;border-radius:50%;border:1.6px solid #f2e7d3;display:block}
+  .dots i.on{background:#f2e7d3}
+  /* page edge buttons */
+  .pagebtn{position:absolute;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:2px;background:rgba(246,241,228,.94);border:2px solid var(--ink);color:var(--ink);font:inherit;cursor:pointer;padding:14px 10px;max-width:118px;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+  .pagebtn .arr{font-size:22px;line-height:1}
+  .pagebtn .cap{font-size:9.5px;letter-spacing:.14em;color:var(--muted)}
+  .pagebtn .nm{font-size:11.5px;font-weight:700;text-align:center;line-height:1.3}
+  #pagePrev{left:0;border-radius:0 14px 14px 0;border-left:0}
+  #pageNext{right:0;border-radius:14px 0 0 14px;border-right:0}
+  body.inbook .pagebtn{display:flex}
+  body.book-shut .pagebtn{display:none}
+  @media (max-width:900px){ .panel{width:270px} .titlebox h1{font-size:25px} .rightcol{width:210px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">OPEN HOUSE<small>HOUSES AROUND THE WORLD</small></div>
+  <div class="vtop">
+    <div class="vsw" role="tablist" aria-label="View">
+      <button id="vPopup" type="button">Pop-up</button>
+      <button id="vPlate" type="button" aria-current="true">Plate</button>
+    </div>
+  </div>
+  <div class="hcredit">FIVE MORE HOUSES · A STUDY</div>
+</header>
+<nav id="housenav" aria-label="Houses"></nav>
+<main>
+  <div id="gl" aria-label="Interactive model. Drag to turn the house."></div>
+  <svg id="leaders" aria-hidden="true"></svg>
+  <div id="labels" aria-hidden="true"></div>
+
+  <div class="titlebox">
+    <div class="no" id="hNo">No. 1 / FIVE MORE HOUSES</div>
+    <h1 id="hTitle">Italian trullo</h1>
+    <div class="place" id="hPlace">ALBEROBELLO · ITALY</div>
+  </div>
+
+  <div class="rightcol">
+    <div class="modes" role="group" aria-label="The house">
+      <button id="mCut" type="button" aria-pressed="false"><b>Cut-out</b><span>see inside the house</span></button>
+      <button id="mArch" type="button" aria-pressed="false"><b>Architecture</b><span>how it is built</span></button>
+    </div>
+    <div class="cardwrap">
+      <div id="card" role="note">
+        <button id="cardClose" type="button" aria-label="Close">×</button>
+        <h3 id="cardTitle"></h3>
+        <p id="cardText"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel">
+    <p class="intro" id="hIntro"></p>
+    <div>
+      <div class="grp-label">DAILY LIFE</div>
+      <div class="btnrow" id="dailyBtns"></div>
+    </div>
+    <div>
+      <div class="grp-label">THE HOUSE</div>
+      <div class="btnrow" id="houseBtns"></div>
+    </div>
+    <div>
+      <div class="grp-label">HAND-DRAWN WOBBLE</div>
+      <div class="wobble">
+        <input type="range" id="wob" min="0" max="7" step="0.1" value="2.4" aria-label="Hand-drawn wobble">
+        <span class="val" id="wobVal">2.4</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottombar">
+    <div class="bar-group">
+      <span class="grp-label">COLOUR</span>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="bar-group">
+      <span class="grp-label">VIEW</span>
+      <button class="txt" id="vFront" type="button">Front view</button>
+      <button class="txt" id="vTurn" type="button" aria-pressed="false">Turntable</button>
+    </div>
+    <div class="bar-group">
+      <span class="grp-label">ZOOM</span>
+      <div class="zoomctl">
+        <button id="zOut" type="button" aria-label="Zoom out">−</button>
+        <span class="pct" id="zPct">100%</span>
+        <button id="zIn" type="button" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div class="turn">
+      <button id="prevHouse" type="button"></button>
+      <button id="nextHouse" type="button"></button>
+    </div>
+  </div>
+
+  <button class="pagebtn" id="pagePrev" type="button"><span class="arr">‹</span><span class="cap">PREVIOUS PAGE</span><span class="nm"></span></button>
+  <button class="pagebtn" id="pageNext" type="button"><span class="arr">›</span><span class="cap">NEXT PAGE</span><span class="nm"></span></button>
+
+  <div class="bookbar">
+    <div class="row">
+      <button id="bookClose" class="ghost" type="button">Close the booklet</button>
+      <button id="bookBtn" type="button">Open the booklet</button>
+    </div>
+    <div class="dots" id="bookDots"></div>
+  </div>
+</main>
+<script src="js/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/houses-a.js"></script>
+<script src="js/houses-b.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

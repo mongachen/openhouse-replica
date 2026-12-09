@@ -1,137 +1,186 @@
-/* Open House — shell wiring: nav, daily-life buttons, swatches, modes, booklet */
+/* Open House · shell wiring: house tabs, dock, language, time of day, booklet */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var HOUSES = window.HOUSES, cur = null, curInst = null, curIdx = 0;
+  var HOUSES = window.HOUSES, cur = null, curIdx = 0;
+  var lang = (localStorage.getItem('oh-lang')) || ((navigator.language || 'en').indexOf('zh') === 0 ? 'zh' : 'en');
+  if (lang !== 'zh' && lang !== 'en') lang = 'en';
+
+  function t(key) { return window.I18N[lang][key] != null ? window.I18N[lang][key] : window.I18N.en[key]; }
+  function L(o, f) { return (lang === 'zh' && o.zh && o.zh[f] != null) ? o.zh[f] : o[f]; }
 
   Plate.init({
-    gl: $('gl'), svg: $('leaders'), labels: $('labels'),
-    card: $('card'), cardTitle: $('cardTitle'), cardText: $('cardText'),
-    mCut: $('mCut'), mArch: $('mArch'), zPct: $('zPct'),
-    dailyWrap: $('panel')
+    gl: $('gl'), svg: $('leaders'), labels: $('labels'), hots: $('hots'),
+    card: $('card'), mCut: $('mCut'), mArch: $('mArch'), zPct: $('zPct'),
+    avoid: document.querySelectorAll('.titlebox, .rightcol, .dock')
   });
 
-  /* nav pills + cover dots */
+  /* ---------- static chrome ---------- */
+  function renderChrome() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll('#langseg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false'); });
+    document.title = lang === 'zh' ? 'Open House — 五栋小屋的立体书' : 'Open House — Five More Houses';
+  }
+
+  /* ---------- house tabs ---------- */
   HOUSES.forEach(function (d, i) {
     var b = document.createElement('button');
-    b.type = 'button'; b.textContent = d.nav; b.id = 'nav-' + d.id;
-    b.setAttribute('aria-pressed', 'false');
+    b.type = 'button'; b.id = 'nav-' + d.id; b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', function () { select(i, true); });
     $('housenav').appendChild(b);
     var dot = document.createElement('i');
     dot.id = 'dot-' + d.id;
     $('bookDots').appendChild(dot);
   });
-
-  function select(i, pushHash) {
-    curIdx = (i + HOUSES.length) % HOUSES.length;
-    cur = HOUSES[curIdx];
+  function renderTabs() {
     HOUSES.forEach(function (d) {
-      $('nav-' + d.id).setAttribute('aria-pressed', d === cur ? 'true' : 'false');
+      var b = $('nav-' + d.id);
+      b.innerHTML = '<b>' + d.no + '</b>' + L(d, 'nav');
+      b.setAttribute('aria-pressed', d === cur ? 'true' : 'false');
       $('dot-' + d.id).className = d === cur ? 'on' : '';
     });
-    $('hNo').textContent = 'No. ' + cur.no + ' / FIVE MORE HOUSES';
-    $('hTitle').textContent = cur.title;
-    $('hPlace').textContent = cur.place;
-    $('hIntro').textContent = cur.intro;
-    $('mCut').setAttribute('aria-pressed', 'false');
-    $('mArch').setAttribute('aria-pressed', 'false');
-    curInst = Plate.load(cur);
-    buildDaily(); buildSwatches(); buildTurnLinks(); buildPageLinks();
-    if (pushHash) { try { history.replaceState(null, '', '#' + cur.id); } catch (e) {} }
+    var act = $('nav-' + cur.id), rail = $('housenav');
+    rail.scrollLeft = Math.max(0, act.offsetLeft - (rail.clientWidth - act.offsetWidth) / 2);
   }
 
-  function makeToggleBtn(t) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.textContent = t.label; b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', function () {
-      var on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.textContent = on ? (t.offLabel || t.label) : t.label;
-      t.apply(curInst, on);
-      if (on) Plate.showCard(t.cardT, t.cardText, t.anchor, t.id);
-      else if (Plate.toggleCard(t.id)) Plate.hideCard();
-    });
-    return b;
+  /* ---------- per-house rendering ---------- */
+  function renderText() {
+    $('hNo').textContent = t('no').replace('{n}', cur.no);
+    $('hTitle').textContent = L(cur, 'title');
+    $('hPlace').textContent = L(cur, 'place');
+    $('hIntro').textContent = L(cur, 'intro');
+    document.documentElement.style.setProperty('--accent', cur.cover || cur.colors[0].css);
+    renderTabs();
+    var prev = HOUSES[(curIdx + HOUSES.length - 1) % HOUSES.length], next = HOUSES[(curIdx + 1) % HOUSES.length];
+    $('prevHouse').textContent = '‹ ' + prev.no + ' · ' + L(prev, 'title');
+    $('nextHouse').textContent = next.no + ' · ' + L(next, 'title') + ' ›';
+    var pp = HOUSES[curIdx - 1], pn = HOUSES[curIdx + 1];
+    $('pagePrev').style.visibility = pp ? 'visible' : 'hidden';
+    $('pageNext').style.visibility = pn ? 'visible' : 'hidden';
+    if (pp) $('pagePrev').querySelector('.nm').textContent = pp.no + ' · ' + L(pp, 'title');
+    if (pn) $('pageNext').querySelector('.nm').textContent = pn.no + ' · ' + L(pn, 'title');
   }
-  function buildDaily() {
-    var dw = $('dailyBtns'), hw = $('houseBtns');
-    dw.innerHTML = ''; hw.innerHTML = '';
-    (curInst.toggles || []).forEach(function (t) {
-      (t.grp === 'house' ? hw : dw).appendChild(makeToggleBtn(t));
+  function renderLabels() {
+    var inst = Plate.inst;
+    (inst.arch || []).forEach(function (a) {
+      if (!a._el) return;
+      a._el.querySelector('b').textContent = L(a, 'label');
+      a._el.querySelector('span').textContent = L(a, 'sub');
+      a._w = 0;
     });
   }
-
-  function buildSwatches() {
+  function renderChips() {
+    var inst = Plate.inst, wrap = $('dailyBtns');
+    wrap.innerHTML = '';
+    (inst.toggles || []).forEach(function (tg) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'chip-' + tg.id;
+      b.setAttribute('aria-pressed', inst.state[tg.id] ? 'true' : 'false');
+      b.textContent = L(tg, inst.state[tg.id] ? 'offLabel' : 'label');
+      b.addEventListener('click', function () { Plate.toggle(tg.id); });
+      wrap.appendChild(b);
+      if (tg._el) {
+        var tip = document.createElement('span');
+        tip.className = 'tip'; tip.textContent = L(tg, 'label');
+        tg._el.appendChild(tip);
+      }
+    });
+  }
+  function renderSwatches() {
     var wrap = $('swatches'); wrap.innerHTML = '';
     cur.colors.forEach(function (c, i) {
       var b = document.createElement('button');
-      b.type = 'button'; b.title = c.name; b.style.background = c.css;
+      b.type = 'button'; b.title = L(c, 'name'); b.style.background = c.css;
       b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-      b.setAttribute('aria-label', c.name);
+      b.setAttribute('aria-label', L(c, 'name'));
       b.addEventListener('click', function () {
         wrap.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
         b.setAttribute('aria-pressed', 'true');
-        (curInst.facadeMats || []).forEach(function (m) { m.color.setHex(c.val); });
+        (Plate.inst.facadeMats || []).forEach(function (m) { m.color.setHex(c.val); });
       });
       wrap.appendChild(b);
     });
   }
 
-  function buildTurnLinks() {
-    var prev = HOUSES[(curIdx + HOUSES.length - 1) % HOUSES.length];
-    var next = HOUSES[(curIdx + 1) % HOUSES.length];
-    $('prevHouse').textContent = '‹ No. ' + prev.no + ' · ' + prev.title;
-    $('nextHouse').textContent = 'No. ' + next.no + ' · ' + next.title + ' ›';
+  function select(i, pushHash) {
+    curIdx = (i + HOUSES.length) % HOUSES.length;
+    cur = HOUSES[curIdx];
+    cur.locale = lang;
+    $('mCut').setAttribute('aria-pressed', 'false');
+    $('mArch').setAttribute('aria-pressed', 'false');
+    Plate.load(cur);
+    renderText(); renderChips(); renderSwatches(); renderLabels();
+    if (pushHash) { try { history.replaceState(null, '', '#' + cur.id); } catch (e) {} }
   }
-  function buildPageLinks() {
-    var prev = HOUSES[curIdx - 1], next = HOUSES[curIdx + 1];
-    $('pagePrev').style.visibility = prev ? 'visible' : 'hidden';
-    $('pageNext').style.visibility = next ? 'visible' : 'hidden';
-    if (prev) $('pagePrev').querySelector('.nm').textContent = 'No. ' + prev.no + ' · ' + prev.title;
-    if (next) $('pageNext').querySelector('.nm').textContent = 'No. ' + next.no + ' · ' + next.title;
-  }
-  $('prevHouse').addEventListener('click', function () { select(curIdx - 1, true); });
-  $('nextHouse').addEventListener('click', function () { select(curIdx + 1, true); });
 
-  /* modes + card */
+  /* ---------- engine callbacks ---------- */
+  Plate.onToggle = function (id, on, tg) {
+    var b = $('chip-' + id);
+    if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = L(tg, on ? 'offLabel' : 'label'); }
+    if (tg._el) { var tip = tg._el.querySelector('.tip'); if (tip) tip.textContent = L(tg, on ? 'offLabel' : 'label'); }
+    if (Plate.book.active) Plate.refreshBookPages();
+  };
+  Plate.onCard = function (tg, show) {
+    if (!show) return;
+    $('cardTitle').textContent = L(tg, 'cardT');
+    $('cardText').textContent = L(tg, 'cardText');
+  };
+  Plate.onMode = function () { renderLabels(); };
+
+  /* ---------- language ---------- */
+  function setLang(l) {
+    lang = l; try { localStorage.setItem('oh-lang', l); } catch (e) {}
+    renderChrome();
+    if (cur) { cur.locale = lang; renderText(); renderChips(); renderLabels(); renderSwatches(); if (Plate.book.active) Plate.refreshBookPages(); }
+  }
+  document.querySelectorAll('#langseg button').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.dataset.lang); });
+  });
+
+  /* ---------- time of day ---------- */
+  document.querySelectorAll('#timeseg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#timeseg button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      Plate.setTime(b.dataset.time);
+    });
+  });
+
+  /* ---------- modes / views ---------- */
   $('mCut').addEventListener('click', function () { Plate.setMode('cut'); });
   $('mArch').addEventListener('click', function () { Plate.setMode('arch'); });
   $('cardClose').addEventListener('click', function () { Plate.hideCard(); });
-
-  /* view + zoom + wobble */
-  $('vFront').addEventListener('click', function () { Plate.frontView(); });
+  $('vFront').addEventListener('click', function () { Plate.frontView(); syncTurn(); });
+  $('vTop').addEventListener('click', function () { Plate.setView(0.62, 1.36, 1); syncTurn(); });
   $('vTurn').addEventListener('click', function () {
     var on = this.getAttribute('aria-pressed') !== 'true';
     this.setAttribute('aria-pressed', on ? 'true' : 'false');
     Plate.setTurn(on);
   });
+  function syncTurn() { $('vTurn').setAttribute('aria-pressed', 'false'); Plate.setTurn(false); }
   $('zIn').addEventListener('click', function () {
-    if (Plate.book.active) { Plate.book.dist = Math.max(13, Plate.book.dist / 1.2); $('zPct').textContent = Math.round(24 / Plate.book.dist * 100) + '%'; }
+    if (Plate.book.active) { Plate.book.dist = Math.max(15, Plate.book.dist / 1.2); $('zPct').textContent = Math.round(25 / Plate.book.dist * 100) + '%'; }
     else Plate.setZoom(Plate.state.zoomG * 1.25);
   });
   $('zOut').addEventListener('click', function () {
-    if (Plate.book.active) { Plate.book.dist = Math.min(40, Plate.book.dist * 1.2); $('zPct').textContent = Math.round(24 / Plate.book.dist * 100) + '%'; }
+    if (Plate.book.active) { Plate.book.dist = Math.min(42, Plate.book.dist * 1.2); $('zPct').textContent = Math.round(25 / Plate.book.dist * 100) + '%'; }
     else Plate.setZoom(Plate.state.zoomG / 1.25);
   });
-  $('wob').addEventListener('input', function () {
-    var v = parseFloat(this.value);
-    $('wobVal').textContent = v.toFixed(1);
-    Plate.setWobble(v);
-  });
+  $('prevHouse').addEventListener('click', function () { select(curIdx - 1, true); });
+  $('nextHouse').addEventListener('click', function () { select(curIdx + 1, true); });
 
-  /* ---------------- booklet ---------------- */
+  /* ---------- booklet ---------- */
   function inBook() { return Plate.book.active; }
   function syncBookBtn() {
     var BK = Plate.book, btn = $('bookBtn');
     if (!BK.active) return;
-    if (BK.state === 'shut') { btn.textContent = BK.busy ? 'Opening...' : 'Open the booklet'; btn.disabled = BK.busy; }
-    else if (BK.state === 'print') { btn.textContent = BK.busy ? 'Raising the house...' : 'Raise the house'; btn.disabled = BK.busy; }
-    else { btn.textContent = BK.busy ? 'Folding...' : 'Fold it back into the page'; btn.disabled = BK.busy; }
+    var key = BK.state === 'shut' ? (BK.busy ? 'bookOpening' : 'bookOpen')
+      : BK.state === 'print' ? (BK.busy ? 'bookRaising' : 'bookRaise')
+        : (BK.busy ? 'bookFolding' : 'bookFold');
+    btn.textContent = t(key); btn.disabled = BK.busy;
     $('bookClose').style.visibility = BK.state === 'shut' ? 'hidden' : 'visible';
   }
-  setInterval(syncBookBtn, 250);
-
+  setInterval(syncBookBtn, 200);
   $('vPopup').addEventListener('click', function () {
     if (inBook()) return;
     Plate.enterBook();
@@ -150,25 +199,19 @@
     var st = Plate.book.state;
     if (st === 'shut') Plate.bookOpen();
     else if (st === 'print') Plate.bookRaise();
-    else if (st === 'live') {
-      if (Plate.state.mode === 'normal') Plate.setMode('arch'); // the printed page is the taken-apart plate
-      Plate.bookFold();
-    }
+    else { if (Plate.state.mode === 'normal') Plate.setMode('arch'); Plate.bookFold(); }
     syncBookBtn();
   });
   $('bookClose').addEventListener('click', function () { Plate.bookShut(); syncBookBtn(); });
 
   function afterBookFree(fn) {
-    var iv = setInterval(function () {
-      if (!Plate.book.busy) { clearInterval(iv); fn(); }
-    }, 120);
+    var iv = setInterval(function () { if (!Plate.book.busy) { clearInterval(iv); fn(); } }, 100);
   }
   function turnPage(dir) {
     if (!inBook() || Plate.book.busy) return;
     var target = curIdx + dir;
     if (target < 0 || target >= HOUSES.length) return;
-    var wasLive = Plate.book.state === 'live';
-    var keepMode = Plate.state.mode;
+    var wasLive = Plate.book.state === 'live', keepMode = Plate.state.mode;
     var doTurn = function () {
       Plate.bookTurn(dir, function () {
         select(target, true);
@@ -176,7 +219,6 @@
       });
       if (wasLive) afterBookFree(function () { Plate.bookRaise(); syncBookBtn(); });
     };
-    /* one click does the whole trip: fold (mode untouched) -> turn -> raise again */
     if (wasLive) Plate.bookFold(doTurn, true);
     else doTurn();
     syncBookBtn();
@@ -184,13 +226,32 @@
   $('pagePrev').addEventListener('click', function () { turnPage(-1); });
   $('pageNext').addEventListener('click', function () { turnPage(1); });
 
+  /* ---------- keyboard ---------- */
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight') { if (inBook()) turnPage(1); else select(curIdx + 1, true); }
-    if (e.key === 'ArrowLeft') { if (inBook()) turnPage(-1); else select(curIdx - 1, true); }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'ArrowRight') { if (inBook()) turnPage(1); else select(curIdx + 1, true); }
+    else if (k === 'ArrowLeft') { if (inBook()) turnPage(-1); else select(curIdx - 1, true); }
+    else if (k === 'Escape') Plate.hideCard();
+    else if (k === 'c' || k === 'C') Plate.setMode('cut');
+    else if (k === 'a' || k === 'A') Plate.setMode('arch');
+    else if (k === 't' || k === 'T') $('vTurn').click();
+    else if (k >= '1' && k <= '5' && !inBook()) select(parseInt(k, 10) - 1, true);
+    else if (k === 'n' || k === 'N') {
+      var order = ['day', 'dusk', 'night'], nx = order[(order.indexOf(Plate.state.time) + 1) % 3];
+      document.querySelector('#timeseg button[data-time="' + nx + '"]').click();
+    }
   });
 
-  var start = 0;
-  var hash = (location.hash || '').replace('#', '');
+  /* ---------- first-run hint ---------- */
+  var hint = $('hint');
+  setTimeout(function () { hint.classList.add('gone'); }, 7000);
+  window.addEventListener('pointerdown', function () { hint.classList.add('gone'); }, { once: true });
+
+  /* ---------- boot ---------- */
+  renderChrome();
+  var start = 0, hash = (location.hash || '').replace('#', '');
   HOUSES.forEach(function (d, i) { if (d.id === hash) start = i; });
   select(start, false);
+  Plate.setTime('day');
 })();

@@ -2,212 +2,294 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open House — Five More Houses</title>
-<meta name="description" content="A pop-up booklet of houses: open it, raise the house off the page, cut it open, take it apart.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open House — 五栋小屋的立体书</title>
+<meta name="description" content="A pop-up booklet of five vernacular houses: raise them off the page, cut them open, take them apart.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23221d16'/><path d='M6 16 16 7l10 9v9H6z' fill='%23f4f1ea'/></svg>">
 <style>
-  :root{--paper:#f2efe7;--ink:#231e16;--muted:#857d6e;--rule:#ddd6c8;--card:#fbf9f3;--mint:#bfe3cf;--peach:#f6cf9f}
+  :root{
+    --ink:#221d16; --muted:#8a8172; --line:rgba(34,29,22,.14); --card:rgba(255,253,247,.88);
+    --onink:#fbf8f1; --chip:#fff; --ring:#f4f1ea; --body:#4a4338;
+    --accent:#5d7a86; --paper:#f4f1ea;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Songti SC","Noto Serif CJK SC",Georgia,serif;
+    --sans:"Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --shadow:0 1px 2px rgba(34,29,22,.06),0 8px 24px -8px rgba(34,29,22,.18);
+  }
+  body[data-time=night] main{
+    color:var(--ink);
+    --ink:#f1ebdd; --muted:#a3abbf; --line:rgba(241,235,221,.2); --card:rgba(32,37,54,.84);
+    --onink:#1c2030; --chip:rgba(255,255,255,.07); --ring:#1c2030; --body:#c3c8d6;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 26px -8px rgba(0,0,0,.6);
+  }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{background:var(--paper);color:var(--ink);font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;flex-direction:column;height:100vh;overflow:hidden;transition:background .8s}
-  body.inbook{background:#6d5136}
-  /* header */
-  header{display:flex;align-items:flex-start;padding:12px 20px 0}
-  .logo{font-weight:700;font-size:15px;letter-spacing:.04em;padding-top:8px;min-width:170px}
-  .logo small{display:block;font-weight:400;color:var(--muted);font-size:11px;letter-spacing:.14em}
-  body.inbook .logo{color:#f2e7d3}
-  body.inbook .logo small{color:#cbb894}
-  .vtop{flex:1;display:flex;justify-content:center}
-  .vsw{display:inline-flex;padding:4px;gap:2px;background:#f6f1e4;border:2px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:14px}
-  .vsw button{font:inherit;color:var(--ink);background:none;border:0;padding:8px 22px;min-width:92px;border-radius:999px;cursor:pointer}
-  .vsw button[aria-current]{background:var(--ink);color:#f6f1e4;cursor:default}
-  .vsw button:not([aria-current]):hover{background:rgba(35,30,22,.08)}
-  .hcredit{min-width:170px;text-align:right;font-size:11px;color:var(--muted);padding-top:10px;letter-spacing:.08em}
-  body.inbook .hcredit{color:#d8c6a4}
-  /* house nav (plate only) */
-  nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 16px 2px}
-  nav button{font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1.6px solid var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer}
-  nav button:hover{background:rgba(35,30,22,.06)}
-  nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-  body.inbook nav{display:none}
-  /* stage */
+  body{background:var(--paper);color:var(--ink);font:14px/1.5 var(--sans);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit}
+  .cap{font:600 10.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:16px;padding:12px 20px;position:relative;z-index:5}
+  .logo{font:700 15px/1 var(--sans);letter-spacing:.14em;white-space:nowrap}
+  .logo small{display:block;margin-top:5px;font:400 10px/1 var(--mono);letter-spacing:.2em;color:var(--muted)}
+  .housebar{flex:1;display:flex;justify-content:center;min-width:0}
+  .housebar .rail{position:relative;display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);max-width:100%;overflow:auto;scrollbar-width:none}
+  .housebar .rail::-webkit-scrollbar{display:none}
+  .housebar button{background:none;border:0;border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;font-size:13px;color:var(--muted);transition:background .25s,color .25s}
+  .housebar button b{font:700 11px/1 var(--mono);margin-right:7px;opacity:.7}
+  .housebar button:hover{background:rgba(34,29,22,.06);color:var(--ink)}
+  .housebar button[aria-pressed=true]{background:var(--ink);color:var(--onink)}
+  .headright{display:flex;align-items:center;gap:10px}
+  .seg{display:inline-flex;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+  .seg button{background:none;border:0;border-radius:999px;padding:6px 11px;cursor:pointer;font-size:12px;color:var(--muted);transition:background .25s,color .25s}
+  .seg button[aria-pressed=true]{background:var(--ink);color:var(--onink)}
+  .seg button:hover:not([aria-pressed=true]){background:rgba(34,29,22,.06)}
+  .seg .ic{font-size:13px;line-height:1}
+
+  /* ---------- stage ---------- */
   main{position:relative;flex:1;min-height:0}
-  #gl{position:absolute;inset:0;cursor:grab}
+  #gl{position:absolute;inset:0;cursor:grab;touch-action:none;transition:background .8s}
   #gl:active{cursor:grabbing}
   #gl canvas{display:block}
   #leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-  .alabel{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;white-space:nowrap}
-  .alabel b{display:block;font-size:12px;letter-spacing:.08em}
-  .alabel span{font-size:11px;color:var(--muted)}
-  body.inbook .alabel span{color:#e5d9bd}
-  body.inbook .alabel{color:#f6efdd;text-shadow:0 1px 3px rgba(0,0,0,.45)}
-  /* title block (plate) */
-  .titlebox{position:absolute;top:14px;left:22px;max-width:380px;pointer-events:none}
-  .titlebox .no{font-size:11px;letter-spacing:.2em;color:var(--muted)}
-  .titlebox h1{font-size:32px;line-height:1.08;margin:4px 0 2px;font-weight:700}
-  .titlebox .place{font-size:12px;color:var(--muted);letter-spacing:.08em}
+  #hots{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .leader{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-dasharray:3 3;opacity:0;transition:opacity .3s}
+  .leaderdot{fill:var(--card);stroke:var(--ink);stroke-width:1.2;opacity:0;transition:opacity .3s}
+  .cardline{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-dasharray:3 3;transition:opacity .3s}
+  body.inbook .leader,body.inbook .leaderdot,body.inbook .cardline{stroke:#f4ead6}
+  body.inbook .leaderdot{fill:#2a2319}
+
+  .alabel{position:absolute;transform:translate(0,-50%);text-align:left;white-space:nowrap;padding:5px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);animation:pop .35s both}
+  .alabel.right{transform:translate(-100%,-50%);text-align:right}
+  .alabel b{display:block;font:700 11px/1.25 var(--mono);letter-spacing:.12em}
+  .alabel span{font-size:11.5px;color:var(--muted)}
+  @keyframes pop{from{opacity:0;transform:translate(0,-50%) scale(.94)}to{opacity:1}}
+
+  .hot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:0;padding:0;pointer-events:auto;cursor:pointer;background:var(--card);box-shadow:0 0 0 1px var(--line),0 4px 12px rgba(34,29,22,.22);transition:transform .2s,background .25s,box-shadow .25s}
+  .hot::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--accent);transition:inset .2s,background .25s}
+  .hot::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--accent);opacity:.45;animation:ping 2.4s cubic-bezier(.2,.7,.3,1) infinite}
+  .hot:hover{transform:scale(1.16)}
+  .hot[aria-pressed=true]{background:var(--ink)}
+  .hot[aria-pressed=true]::after{inset:7px;background:#ffd27a;box-shadow:0 0 10px 2px rgba(255,200,110,.75)}
+  .hot[aria-pressed=true]::before{animation:none;opacity:0}
+  @keyframes ping{0%{transform:scale(.55);opacity:.7}70%{transform:scale(1.25);opacity:0}100%{opacity:0}}
+  .hot .tip{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--onink);font-size:12px;padding:5px 10px;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .18s}
+  .hot:hover .tip,.hot:focus-visible .tip{opacity:1}
+
+  /* ---------- overlays ---------- */
+  .titlebox{position:absolute;top:6px;left:24px;width:min(330px,42vw);pointer-events:none}
+  .titlebox .no{font:600 10.5px/1 var(--mono);letter-spacing:.2em;color:var(--muted)}
+  .titlebox h1{font:700 clamp(26px,3.2vw,40px)/1.06 var(--serif);margin:10px 0 6px;letter-spacing:-.01em}
+  .titlebox .place{font:400 11px/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
+  .titlebox p{margin:14px 0 0;font-size:13px;line-height:1.6;color:var(--body);max-width:30em}
   body.inbook .titlebox{display:none}
-  /* right column: modes + card */
-  .rightcol{position:absolute;top:14px;right:22px;width:248px;display:flex;flex-direction:column;gap:10px}
-  .modes{display:flex;flex-direction:column;gap:10px}
-  .modes button{font:inherit;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:10px 14px;cursor:pointer}
-  .modes button b{display:block;font-size:15px}
-  .modes button span{color:var(--muted);font-size:12px}
-  .modes button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-  .modes button[aria-pressed=true] span{color:#cfc8b8}
-  body.book-shut .modes{display:none}
-  #card{display:none;background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:12px 14px}
+
+  .rightcol{position:absolute;top:6px;right:22px;width:232px;display:flex;flex-direction:column;gap:10px;z-index:3}
+  .mode{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:11px 14px;cursor:pointer;transition:transform .2s,background .25s,color .25s}
+  .mode b{display:block;font:700 14px/1.2 var(--sans)}
+  .mode span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+  .mode:hover{transform:translateY(-1px)}
+  .mode[aria-pressed=true]{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+  .mode[aria-pressed=true] span{color:#cfc6b4}
+  body.book-shut .modes,body.book-shut .views{display:none}
+  .views{display:flex;gap:6px}
+  .views button{flex:1;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);padding:7px 8px;font-size:12px;cursor:pointer;transition:background .25s,color .25s}
+  .views button:hover{background:#fff}
+  .views button[aria-pressed=true]{background:var(--ink);color:var(--onink)}
+  #card{display:none;position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px 15px;animation:slide .3s both}
   #card.show{display:block}
-  #card h3{margin:0 22px 6px 0;font-size:13px;letter-spacing:.1em}
-  #card p{margin:0;font-size:12.5px;line-height:1.55}
-  #cardClose{position:absolute;top:8px;right:10px;background:none;border:0;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
-  .cardwrap{position:relative}
-  /* left control panel */
-  .panel{position:absolute;left:22px;bottom:78px;width:316px;background:rgba(251,249,243,.92);border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
-  .panel .intro{font-size:12.5px;line-height:1.55;margin:0}
-  .grp-label{font-size:10.5px;letter-spacing:.22em;color:var(--muted);margin-bottom:6px}
-  .btnrow{display:flex;flex-wrap:wrap;gap:6px}
-  .btnrow button{font:inherit;font-size:12px;background:#fff;border:1.6px solid var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
-  .btnrow button:hover{background:rgba(35,30,22,.06)}
-  .btnrow button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-  .wobble{display:flex;align-items:center;gap:10px}
-  .wobble input[type=range]{flex:1;accent-color:var(--ink)}
-  .wobble .val{min-width:28px;text-align:right}
-  body.book-shut .panel,body.book-print .panel{display:none}
-  body.inbook .panel{bottom:96px;left:132px}
-  /* bottom bar (plate) */
-  .bottombar{position:absolute;left:22px;right:22px;bottom:16px;display:flex;align-items:center;gap:26px}
-  .bar-group{display:flex;align-items:center;gap:10px;background:rgba(251,249,243,.92);border:2px solid var(--ink);border-radius:999px;padding:7px 16px;box-shadow:3px 3px 0 var(--ink)}
-  .bar-group .grp-label{margin:0}
-  .swatches{display:flex;gap:6px}
-  .swatches button{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);cursor:pointer;padding:0}
-  .swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
-  .bar-group button.txt{font:inherit;font-size:12px;background:none;border:1.6px solid var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
-  .bar-group button.txt[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-  .zoomctl{display:flex;align-items:center;gap:8px}
-  .zoomctl button{font:inherit;font-size:14px;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--ink);background:#fff;cursor:pointer;line-height:1}
-  .zoomctl .pct{min-width:44px;text-align:center}
-  .turn{margin-left:auto;display:flex;gap:18px;font-size:12.5px}
-  .turn button{font:inherit;background:none;border:0;cursor:pointer;color:var(--ink);padding:4px 2px;border-bottom:1.6px solid var(--ink)}
-  body.inbook .bottombar{display:none}
-  /* book bar (popup) */
-  .bookbar{position:absolute;left:0;right:0;bottom:18px;display:none;flex-direction:column;align-items:center;gap:10px}
+  @keyframes slide{from{opacity:0;transform:translateY(-6px)}to{opacity:1}}
+  #card h3{margin:0 26px 7px 0;font:700 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  #card p{margin:0;font-size:13px;line-height:1.62;color:var(--body)}
+  #cardClose{position:absolute;top:9px;right:10px;width:24px;height:24px;border-radius:50%;border:0;background:none;cursor:pointer;color:var(--muted);font-size:16px;line-height:1}
+  #cardClose:hover{background:rgba(34,29,22,.08);color:var(--ink)}
+
+  /* ---------- bottom dock ---------- */
+  .dock{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100% - 48px);z-index:3}
+  .grp{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);padding:7px 14px}
+  .chips{display:flex;gap:6px;overflow:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,border-color .25s}
+  .chips button:hover{border-color:var(--ink)}
+  .chips button[aria-pressed=true]{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+  .swatches{display:flex;gap:7px}
+  .swatches button{width:20px;height:20px;border-radius:50%;border:0;cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(34,29,22,.25);transition:transform .2s}
+  .swatches button:hover{transform:scale(1.15)}
+  .swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ring),0 0 0 3.5px var(--ink)}
+  .zoomctl{display:flex;align-items:center;gap:6px}
+  .zoomctl button{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--chip);cursor:pointer;line-height:1}
+  .zoomctl button:hover{border-color:var(--ink)}
+  .zoomctl .pct{min-width:40px;text-align:center;font:600 11.5px/1 var(--mono)}
+  body.inbook .dock{display:none}
+  body[data-mode=arch] .dock .chips{opacity:.4;pointer-events:none}
+  body.book-shut .dock,body.book-print .dock{display:none}
+
+  .turn{position:absolute;left:24px;right:24px;bottom:76px;display:flex;justify-content:space-between;pointer-events:none}
+  .turn button{pointer-events:auto;background:none;border:0;cursor:pointer;font-size:12.5px;color:var(--muted);padding:4px 2px;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+  .turn button:hover{color:var(--ink);border-color:var(--ink)}
+  body.inbook .turn{display:none}
+
+  /* ---------- booklet ---------- */
+  .bookbar{position:absolute;left:0;right:0;bottom:20px;display:none;flex-direction:column;align-items:center;gap:12px;z-index:4}
   body.inbook .bookbar{display:flex}
   .bookbar .row{display:flex;gap:10px;align-items:center}
-  .bookbar button{font:inherit;font-size:13.5px;font-weight:700;background:#f6f1e4;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:10px 26px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
-  .bookbar button.ghost{background:transparent;color:#f2e7d3;border-color:#f2e7d3;box-shadow:none;font-weight:400}
-  .bookbar button:disabled{opacity:.65;cursor:default}
+  .bookbar button{background:#fbf8f1;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 26px;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);transition:transform .2s,opacity .2s}
+  .bookbar button:hover:not(:disabled){transform:translateY(-1px)}
+  .bookbar button.ghost{background:rgba(20,16,12,.42);color:#f4ead6;border-color:rgba(244,234,214,.4);box-shadow:none;font-weight:400;backdrop-filter:blur(6px)}
+  .bookbar button:disabled{opacity:.6;cursor:default}
   .dots{display:flex;gap:8px}
-  .dots i{width:9px;height:9px;border-radius:50%;border:1.6px solid #f2e7d3;display:block}
-  .dots i.on{background:#f2e7d3}
-  /* page edge buttons */
-  .pagebtn{position:absolute;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:2px;background:rgba(246,241,228,.94);border:2px solid var(--ink);color:var(--ink);font:inherit;cursor:pointer;padding:14px 10px;max-width:118px;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+  .dots i{width:8px;height:8px;border-radius:50%;background:rgba(244,234,214,.4);display:block;transition:background .3s,transform .3s}
+  .dots i.on{background:#f4ead6;transform:scale(1.25)}
+  .pagebtn{position:absolute;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:3px;background:rgba(251,248,241,.92);border:1px solid var(--line);color:var(--ink);cursor:pointer;padding:16px 12px;max-width:132px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);backdrop-filter:blur(6px);transition:transform .2s}
+  .pagebtn:hover{transform:translateY(-50%) scale(1.03)}
   .pagebtn .arr{font-size:22px;line-height:1}
-  .pagebtn .cap{font-size:9.5px;letter-spacing:.14em;color:var(--muted)}
-  .pagebtn .nm{font-size:11.5px;font-weight:700;text-align:center;line-height:1.3}
-  #pagePrev{left:0;border-radius:0 14px 14px 0;border-left:0}
-  #pageNext{right:0;border-radius:14px 0 0 14px;border-right:0}
+  .pagebtn .cap{font-size:9px}
+  .pagebtn .nm{font:700 12px/1.3 var(--sans);text-align:center}
+  #pagePrev{left:0;border-radius:0 16px 16px 0;border-left:0}
+  #pageNext{right:0;border-radius:16px 0 0 16px;border-right:0}
   body.inbook .pagebtn{display:flex}
   body.book-shut .pagebtn{display:none}
-  @media (max-width:900px){ .panel{width:270px} .titlebox h1{font-size:25px} .rightcol{width:210px} }
+  body.inbook header .logo{color:#f4ead6}
+  body.inbook header .logo small{color:#d6c7a8}
+  body.inbook .housebar .rail,body.inbook .seg{background:rgba(20,16,12,.42);border-color:rgba(244,234,214,.22);box-shadow:none}
+  body.inbook .housebar button{color:#d6c7a8}
+  body.inbook .housebar button[aria-pressed=true]{background:#f4ead6;color:#221d16}
+  body.inbook .seg button{color:#d6c7a8}
+  body.inbook .seg button[aria-pressed=true]{background:#f4ead6;color:#221d16}
+  body.inbook .mode,body.inbook .views button{background:rgba(251,248,241,.92)}
+  body.inbook .mode[aria-pressed=true],body.inbook .views button[aria-pressed=true]{background:var(--ink)}
+
+  .vsw{display:inline-flex;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+  .vsw button{background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:12.5px;color:var(--muted)}
+  .vsw button[aria-current]{background:var(--ink);color:var(--onink)}
+
+  .hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);padding:7px 16px;font-size:12px;color:var(--muted);pointer-events:none;transition:opacity .6s;white-space:nowrap}
+  .hint.gone{opacity:0}
+  body.inbook .hint{display:none}
+
+  @media (max-width:1300px){
+    .grp .cap{display:none}
+  }
+  @media (max-width:900px){
+    header{padding:10px 12px;gap:8px;flex-wrap:wrap}
+    .logo small{display:none}
+    .housebar{order:3;flex-basis:100%}
+    .titlebox{left:14px;top:2px;width:56vw}
+    .titlebox p{display:none}
+    .rightcol{right:12px;width:150px;top:2px}
+    .mode span{display:none}
+    .dock{bottom:12px;gap:8px;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+    .grp .cap{display:none}
+    .turn{bottom:112px;left:14px;right:14px}
+    .hint{display:none}
+  }
+  @media (max-width:620px){
+    .alabel{padding:4px 8px}
+    .alabel b{font-size:10px;letter-spacing:.1em}
+    .alabel span{display:none}
+    .pagebtn{padding:10px 8px;max-width:86px}
+    .pagebtn .cap{display:none}
+    .pagebtn .nm{font-size:11px}
+    .bookbar button{padding:9px 16px;font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){.hot::before{animation:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">OPEN HOUSE<small>HOUSES AROUND THE WORLD</small></div>
-  <div class="vtop">
+  <div class="logo">OPEN HOUSE<small data-t="tagline">HOUSES AROUND THE WORLD</small></div>
+  <div class="housebar"><div class="rail" id="housenav" role="tablist" aria-label="Houses"></div></div>
+  <div class="headright">
     <div class="vsw" role="tablist" aria-label="View">
-      <button id="vPopup" type="button">Pop-up</button>
-      <button id="vPlate" type="button" aria-current="true">Plate</button>
+      <button id="vPopup" type="button" data-t="viewBook">Pop-up</button>
+      <button id="vPlate" type="button" aria-current="true" data-t="viewPlate">Plate</button>
+    </div>
+    <div class="seg" id="timeseg" role="group" aria-label="Time of day">
+      <button type="button" data-time="day" aria-pressed="true" title="Day"><span class="ic">☀</span></button>
+      <button type="button" data-time="dusk" aria-pressed="false" title="Dusk"><span class="ic">◐</span></button>
+      <button type="button" data-time="night" aria-pressed="false" title="Night"><span class="ic">☾</span></button>
+    </div>
+    <div class="seg" id="langseg" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
     </div>
   </div>
-  <div class="hcredit">FIVE MORE HOUSES · A STUDY</div>
 </header>
-<nav id="housenav" aria-label="Houses"></nav>
+
 <main>
   <div id="gl" aria-label="Interactive model. Drag to turn the house."></div>
   <svg id="leaders" aria-hidden="true"></svg>
   <div id="labels" aria-hidden="true"></div>
+  <div id="hots"></div>
+
+  <div class="hint" id="hint" data-t="hint">拖拽旋转 · 滚轮缩放 · 点圆点让房子活起来</div>
 
   <div class="titlebox">
-    <div class="no" id="hNo">No. 1 / FIVE MORE HOUSES</div>
+    <div class="no" id="hNo">No. 1</div>
     <h1 id="hTitle">Italian trullo</h1>
-    <div class="place" id="hPlace">ALBEROBELLO · ITALY</div>
+    <div class="place" id="hPlace"></div>
+    <p id="hIntro"></p>
   </div>
 
   <div class="rightcol">
-    <div class="modes" role="group" aria-label="The house">
-      <button id="mCut" type="button" aria-pressed="false"><b>Cut-out</b><span>see inside the house</span></button>
-      <button id="mArch" type="button" aria-pressed="false"><b>Architecture</b><span>how it is built</span></button>
+    <div class="modes" style="display:contents">
+      <button class="mode" id="mCut" type="button" aria-pressed="false"><b data-t="cut">Cut-out</b><span data-t="cutSub">see inside the house</span></button>
+      <button class="mode" id="mArch" type="button" aria-pressed="false"><b data-t="arch">Architecture</b><span data-t="archSub">how it is built</span></button>
     </div>
-    <div class="cardwrap">
-      <div id="card" role="note">
-        <button id="cardClose" type="button" aria-label="Close">×</button>
-        <h3 id="cardTitle"></h3>
-        <p id="cardText"></p>
-      </div>
+    <div class="views">
+      <button id="vFront" type="button" data-t="front">Front</button>
+      <button id="vTop" type="button" data-t="top">Plan</button>
+      <button id="vTurn" type="button" aria-pressed="false" data-t="turn">Turn</button>
     </div>
-  </div>
-
-  <div class="panel" id="panel">
-    <p class="intro" id="hIntro"></p>
-    <div>
-      <div class="grp-label">DAILY LIFE</div>
-      <div class="btnrow" id="dailyBtns"></div>
-    </div>
-    <div>
-      <div class="grp-label">THE HOUSE</div>
-      <div class="btnrow" id="houseBtns"></div>
-    </div>
-    <div>
-      <div class="grp-label">HAND-DRAWN WOBBLE</div>
-      <div class="wobble">
-        <input type="range" id="wob" min="0" max="7" step="0.1" value="2.4" aria-label="Hand-drawn wobble">
-        <span class="val" id="wobVal">2.4</span>
-      </div>
+    <div id="card" role="note">
+      <button id="cardClose" type="button" aria-label="Close">×</button>
+      <h3 id="cardTitle"></h3>
+      <p id="cardText"></p>
     </div>
   </div>
 
-  <div class="bottombar">
-    <div class="bar-group">
-      <span class="grp-label">COLOUR</span>
+  <div class="dock" id="dock">
+    <div class="grp">
+      <span class="cap" data-t="daily">DAILY LIFE</span>
+      <div class="chips" id="dailyBtns"></div>
+    </div>
+    <div class="grp">
+      <span class="cap" data-t="colour">COLOUR</span>
       <div class="swatches" id="swatches"></div>
     </div>
-    <div class="bar-group">
-      <span class="grp-label">VIEW</span>
-      <button class="txt" id="vFront" type="button">Front view</button>
-      <button class="txt" id="vTurn" type="button" aria-pressed="false">Turntable</button>
-    </div>
-    <div class="bar-group">
-      <span class="grp-label">ZOOM</span>
-      <div class="zoomctl">
-        <button id="zOut" type="button" aria-label="Zoom out">−</button>
-        <span class="pct" id="zPct">100%</span>
-        <button id="zIn" type="button" aria-label="Zoom in">+</button>
-      </div>
-    </div>
-    <div class="turn">
-      <button id="prevHouse" type="button"></button>
-      <button id="nextHouse" type="button"></button>
+    <div class="grp zoomctl">
+      <button id="zOut" type="button" aria-label="Zoom out">−</button>
+      <span class="pct" id="zPct">100%</span>
+      <button id="zIn" type="button" aria-label="Zoom in">+</button>
     </div>
   </div>
 
-  <button class="pagebtn" id="pagePrev" type="button"><span class="arr">‹</span><span class="cap">PREVIOUS PAGE</span><span class="nm"></span></button>
-  <button class="pagebtn" id="pageNext" type="button"><span class="arr">›</span><span class="cap">NEXT PAGE</span><span class="nm"></span></button>
+  <div class="turn">
+    <button id="prevHouse" type="button"></button>
+    <button id="nextHouse" type="button"></button>
+  </div>
+
+  <button class="pagebtn" id="pagePrev" type="button"><span class="arr">‹</span><span class="cap" data-t="prevPage">PREVIOUS PAGE</span><span class="nm"></span></button>
+  <button class="pagebtn" id="pageNext" type="button"><span class="arr">›</span><span class="cap" data-t="nextPage">NEXT PAGE</span><span class="nm"></span></button>
 
   <div class="bookbar">
     <div class="row">
-      <button id="bookClose" class="ghost" type="button">Close the booklet</button>
-      <button id="bookBtn" type="button">Open the booklet</button>
+      <button id="bookClose" class="ghost" type="button" data-t="bookClose">Close the booklet</button>
+      <button id="bookBtn" type="button" data-t="bookOpen">Open the booklet</button>
     </div>
     <div class="dots" id="bookDots"></div>
   </div>
 </main>
+
 <script src="js/three.min.js"></script>
+<script src="js/kit.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/houses-a.js"></script>
 <script src="js/houses-b.js"></script>
+<script src="js/houses-c.js"></script>
+<script src="js/houses-d.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

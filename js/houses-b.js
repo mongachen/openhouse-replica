@@ -1,505 +1,352 @@
-/* Houses 3–5: Amsterdam canal house · Marrakech riad · Icelandic turf house */
+/* House 3: Amsterdam canal house */
 window.HOUSES = window.HOUSES || [];
 
 /* ================= No.3 — THE CANAL HOUSE ================= */
 window.HOUSES.push({
-  id: 'canal', no: '3', nav: 'Amsterdam canal house', title: 'Amsterdam canal house',
+  id: 'canal', no: '3', nav: 'Canal house', title: 'Amsterdam canal house',
   place: 'HERENGRACHT · AMSTERDAM · NETHERLANDS', cover: '#37503e',
+  zh: {
+    nav: '阿姆斯特丹运河屋', title: '阿姆斯特丹运河屋', place: '荷兰 · 阿姆斯特丹 · 赫伦格拉赫特',
+    intro: '赫伦格拉赫特运河边的一栋窄房子：四层砖楼挤在一块比巴士还窄的地上，因为当年的房产税是按临街宽度收的。它故意向前倾斜——山墙顶上的吊梁要让家具从下面一排排窗户外面荡上去。'
+  },
   intro: 'A canal house on the Herengracht: four storeys of brick squeezed onto a plot barely wider than a bus, because land tax was charged by the width of the frontage. It leans forward on purpose — the hoisting beam at the top needs the load to swing clear of the windows below.',
   colors: [
-    { name: 'brick', css: '#8a4a38', val: 0x8a4a38 },
-    { name: 'tar black', css: '#33302c', val: 0x33302c },
-    { name: 'ochre', css: '#c08a3e', val: 0xc08a3e },
-    { name: 'cream', css: '#e5d9bd', val: 0xe5d9bd },
-    { name: 'slate blue', css: '#5d7183', val: 0x5d7183 }
+    { name: 'brick', zh: { name: '砖红' }, css: '#8a4a38', val: 0x8a4a38 },
+    { name: 'tar black', zh: { name: '柏油黑' }, css: '#33302c', val: 0x33302c },
+    { name: 'ochre', zh: { name: '赭黄' }, css: '#c08a3e', val: 0xc08a3e },
+    { name: 'cream', zh: { name: '奶油白' }, css: '#e5d9bd', val: 0xe5d9bd },
+    { name: 'slate blue', zh: { name: '石板蓝' }, css: '#5d7183', val: 0x5d7183 }
   ],
   build: function (H) {
-    var T = H.THREE, g = H.group(null, 0, 0, 0); g.rotation.y = 0.6;
-    var brickT = H.brickTex(); brickT.wrapS = brickT.wrapT = T.RepeatWrapping; brickT.repeat.set(3, 5);
-    var brickMat = H.mat(0xa8573c, { map: brickT }), trim = 0xe8e0cc, glassMat = H.mat(0x44586a);
-    /* street, quay and canal */
-    H.plane(g, 15, 3.4, 0x9a917e, 0, 0, 4.6);
-    H.box(g, 15, 0.5, 0.35, 0x7d7668, 0, -0.5, 6.35);
-    var water = H.plane(g, 15, 3.6, 0x4d6d74, 0, -0.28, 8.4); water.material.transparent = true; water.material.opacity = 0.92;
-    H.shadow(g, 3.4, 3.4, 0.3, 0.6);
-    /* the leaning house */
-    var lean = H.group(g, 0, 0, 0); lean.rotation.x = 0.028;
-    /* NOT a solid block: back wall + two side walls, so Cut-out can see in */
-    var bodyMat = H.mat(0x77503e);
-    var body = H.box(lean, 4.4, 6.6, 0.3, 0, 0, 0, -2.55, { mat: bodyMat });
-    H.box(lean, 0.3, 6.6, 5.0, 0, -2.05, 0, -0.2, { mat: bodyMat });
-    H.box(lean, 0.3, 6.6, 5.0, 0, 2.05, 0, -0.2, { mat: bodyMat });
-    var roofG = H.group(lean, 0, 6.6, -0.2);
-    H.gable(roofG, 4.4, 1.9, 5.0, 0x4c4238, 0, 0, 0);
-    roofG.userData.cutOff = new T.Vector3(0, 2.8, -0.8);
-    /* facade group (cut part): brick front + stepped gable + beam + windows */
-    var fac = H.group(lean, 0, 0, 2.32); fac.userData.cutOff = new T.Vector3(-3.4, 0.2, 1.4); // facade slides aside
-    H.box(fac, 4.4, 6.6, 0.28, 0, 0, 0, 0, { mat: brickMat });
-    H.box(fac, 3.0, 0.85, 0.3, 0, 0, 6.6, 0, { mat: brickMat });
-    H.box(fac, 2.0, 0.85, 0.3, 0, 0, 7.45, 0, { mat: brickMat });
-    H.box(fac, 1.0, 0.8, 0.3, 0, 0, 8.3, 0, { mat: brickMat });
-    var beam = H.box(fac, 0.16, 0.16, 1.15, 0x4c4238, 0, 8.95, 0.5, { rx: -0.1 }); // hoisting beam
-    [2.08, 4.23, 6.38].forEach(function (by) { H.box(fac, 4.44, 0.15, 0.3, trim, 0, by, 0, { edge: false }); }); // stone bands
-    var winPivots = [];
-    for (var f = 0; f < 3; f++) {
-      for (var wn = -1; wn <= 1; wn++) {
-        if (f === 0 && wn === 1) continue; // the door takes this bay
-        var x = wn * 1.45, y = 0.55 + f * 2.15;
-        H.box(fac, 0.94, 1.5, 0.08, trim, x, y, 0.16, { edge: false });
-        if (f === 1) {
-          var piv = H.group(fac, x - 0.4, y, 0.2);
-          H.box(piv, 0.8, 1.42, 0.05, 0, 0.4, 0.04, 0, { mat: glassMat });
+    var T = H.THREE, g = H.group(null, 0, 0, -0.6); g.rotation.y = 0.6;
+    var W = 4.4, D = 5.0, WH = 7.5, ZC = -0.4, ZF = 2.1;   /* footprint: x ±2.2, z −2.9 … 2.1 */
+
+    /* ---------- base board: quay, canal wall, water ---------- */
+    var base = H.group(g, 0, 0, 0);
+    var quayM = H.mat(0x9a8f7e, { maps: H.TX.cobble({ n: 8, rows: 8 }), rough: 0.93 });
+    H.setRepeat(quayM, 6, 4);
+    var rimM = H.mat(0x6f675a, { rough: 0.82 });
+    H.box(base, 10.4, 0.9, 7.4, 0, 0, -0.9, -0.2, { mat: [rimM, rimM, quayM, rimM, rimM, rimM] });
+    var bedM = H.mat(0x2c3a3a, { rough: 0.9 });
+    H.box(base, 10.4, 0.3, 2.0, 0, 0, -0.9, 4.5, { mat: [rimM, rimM, bedM, rimM, rimM, rimM] });
+    var stoneM = H.mat(0xcfc6b2, { rough: 0.85 });
+    H.box(base, 10.4, 0.14, 0.36, 0, 0, -0.1, 3.4, { mat: stoneM });
+    var water = H.water(base, 10.3, 1.9, 0, -0.42, 4.5, { rx: 4, ry: 1, opacity: 0.93 });
+    H.contact(base, 7.4, 7, 0, -0.2, { y: 0.012, a: 0.3 });
+
+    /* ---------- the leaning house ---------- */
+    var lean = H.group(g, 0, 0, 0); lean.rotation.x = 0.026;
+
+    /* shell: back wall and two side walls, so the cut shows a real section */
+    var bodyG = H.group(lean, 0, 0, 0);
+    var wallM = H.shellMat(0xf2e2d6, { maps: H.TX.brick(), rough: 0.92, normalScale: 0.8 });
+    H.setRepeat(wallM, 2.2, 3.6);
+    var wallIn = H.shellMat(0xe6dcc8, { maps: H.TX.plaster({ base: '#ffffff' }), rough: 0.95 });
+    H.setRepeat(wallIn, 2, 3);
+    H.box(bodyG, W, WH, 0.3, 0, 0, 0, -2.75, { mat: wallM });
+    H.box(bodyG, 0.3, WH, 4.7, 0, -2.05, 0, -0.55, { mat: wallM });
+    H.box(bodyG, 0.3, WH, 4.7, 0, 2.05, 0, -0.55, { mat: wallM });
+    H.box(bodyG, W - 0.6, WH, 0.02, 0, 0, 0, -2.59, { mat: wallIn });     /* plastered inner faces */
+    H.box(bodyG, 0.02, WH, 4.4, 0, -1.89, 0, -0.55, { mat: wallIn });
+    H.box(bodyG, 0.02, WH, 4.4, 0, 1.89, 0, -0.55, { mat: wallIn });
+
+    /* roof: a prism whose caps are the gable ends, ridge running front to back.
+       The side-wall UVs of an extruded prism run up the slope in u and along the ridge in v,
+       so the slate courses are drawn as bands of constant u. */
+    var roofG = H.group(lean, 0, WH, 0);
+    var slateTex = H.maps({
+      key: 'canalSlate', size: 256, seed: 31, strength: 3.4,
+      draw: function (c, s, r) {
+        c.fillStyle = '#586069'; c.fillRect(0, 0, s, s);
+        for (var i = 0; i < 900; i++) {
+          c.fillStyle = 'rgba(' + (r() > 0.5 ? '255,255,255' : '18,22,28') + ',' + (0.03 + r() * 0.07) + ')';
+          c.fillRect(r() * s, r() * s, 1 + r() * 3, 2 + r() * 9);
+        }
+        c.fillStyle = 'rgba(16,20,26,.38)'; c.fillRect(0, 0, 11, s);
+        c.fillStyle = 'rgba(255,255,255,.20)'; c.fillRect(s - 5, 0, 5, s);
+      },
+      height: function (c, s, r) {
+        c.fillStyle = '#9a9a9a'; c.fillRect(0, 0, s, s);
+        for (var i = 0; i < 500; i++) { c.fillStyle = 'rgba(0,0,0,' + (r() * 0.16) + ')'; c.fillRect(r() * s, r() * s, 2 + r() * 4, 3 + r() * 10); }
+        var g = c.createLinearGradient(0, 0, 15, 0);
+        g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g; c.fillRect(0, 0, 15, s);
+      },
+      rough: function (c, s, r) {
+        c.fillStyle = '#d4d4d4'; c.fillRect(0, 0, s, s);
+        for (var i = 0; i < 300; i++) { c.fillStyle = 'rgba(255,255,255,' + (r() * 0.3) + ')'; c.fillRect(r() * s, r() * s, 8, 8); }
+      }
+    });
+    var slateM = H.shellMat(0xffffff, { maps: slateTex, rough: 0.74, normalScale: 1.6 });
+    H.setRepeat(slateM, 3.4, 2.6);
+    H.gable(roofG, W, 2.0, 4.7, 0, 0, 0, -0.55, { mat: [wallM, slateM] });
+    H.box(roofG, 0.22, 0.14, 4.86, 0, 0, 1.94, -0.55, { mat: H.shellMat(0x3b4249, { rough: 0.7 }) });   /* ridge cap */
+    H.box(roofG, 0.5, 1.5, 0.5, 0, 1.25, 0.6, -1.7, { mat: wallM });
+    H.box(roofG, 0.62, 0.1, 0.62, 0, 1.25, 2.1, -1.7, { mat: stoneM });
+
+    /* facade: brick front, stone bands, tall sash windows, door, stepped gable */
+    var facG = H.group(lean, 0, 0, 0);
+    var facM = H.shellMat(0xfbeee4, { maps: H.TX.brick(), rough: 0.9, normalScale: 0.9 });
+    H.setRepeat(facM, 2.2, 3.6);
+    var trimM = H.shellMat(0xe8e0cc, { rough: 0.8 });
+    var glassM = H.glassMat(0x33475a, { shell: true });
+    var frameM = H.shellMat(0xf1ead8, { rough: 0.7 });
+    H.box(facG, W, WH, 0.3, 0, 0, 0, 1.95, { mat: facM });
+    [2.15, 3.95, 5.75].forEach(function (by) { H.box(facG, W + 0.06, 0.14, 0.36, 0, 0, by, 1.95, { mat: trimM }); });
+
+    var winPivots = [], BAYS = [-1.4, 0, 1.4];
+    var FLOORS = [[0.72, 1.2], [2.42, 1.4], [4.22, 1.4], [6.02, 1.25]];
+    FLOORS.forEach(function (fl, fi) {
+      BAYS.forEach(function (x, bi) {
+        if (fi === 0 && bi === 2) return;                       /* the door takes this bay */
+        var y = fl[0], h = fl[1];
+        H.box(facG, 1.04, h + 0.14, 0.06, 0, x, y - 0.07, 2.12, { mat: trimM });
+        H.box(facG, 1.1, 0.07, 0.18, 0, x, y - 0.1, 2.16, { mat: trimM });
+        if (fi === 1 || fi === 2) {                             /* these two floors swing open */
+          var piv = H.group(facG, x - 0.45, y, 2.16);
+          H.box(piv, 0.9, h, 0.04, 0, 0.45, 0, 0, { mat: glassM });
+          H.box(piv, 0.05, h, 0.05, 0, 0.45, 0, 0.02, { mat: frameM });
+          H.box(piv, 0.9, 0.05, 0.05, 0, 0.45, h * 0.52, 0.02, { mat: frameM });
           winPivots.push(piv);
         } else {
-          H.box(fac, 0.8, 1.42, 0.05, 0, x, y + 0.04, 0.2, { mat: glassMat });
+          H.box(facG, 0.9, h, 0.04, 0, x, y, 2.16, { mat: glassM });
+          H.box(facG, 0.05, h, 0.05, 0, x, y, 2.18, { mat: frameM });
+          H.box(facG, 0.9, 0.05, 0.05, 0, x, y + h * 0.52, 2.18, { mat: frameM });
         }
-        H.box(fac, 0.86, 0.07, 0.06, trim, x, y + 0.68, 0.21, { edge: false });
-        H.box(fac, 0.05, 1.42, 0.06, trim, x, y + 0.04, 0.22, { edge: false });
-        if (f === 2) H.box(fac, 0.7, 0.42, 0.04, 0xf3ead2, x, y + 1.02, 0.17, { edge: false }); // curtain
-      }
-    }
-    /* door + steps, ground floor right */
-    H.box(fac, 0.95, 1.9, 0.1, 0x2f4a3a, 1.45, 0.1, 0.18);
-    H.box(fac, 1.3, 0.16, 0.6, trim, 1.45, 2.0, 0.2);
-    var lampMatC = H.mat(0x44586a);
-    H.box(fac, 0.16, 0.22, 0.16, 0x2b2b2b, 0.62, 1.7, 0.3, { edge: false });
-    H.sphere(fac, 0.055, 0, 0.62, 1.78, 0.3, { mat: lampMatC, edge: false });
-    /* geranium boxes under the ground-floor windows, number plaque, gable finial */
-    [-1.45, 0].forEach(function (fx) {
-      H.box(fac, 0.8, 0.18, 0.22, 0x7a4a28, fx, 0.3, 0.3);
-      [-0.25, 0, 0.25].forEach(function (dx) { H.sphere(fac, 0.09, 0xc25e7a, fx + dx, 0.56, 0.3, { edge: false }); });
-    });
-    H.box(fac, 0.3, 0.22, 0.04, trim, 0.6, 2.32, 0.2, { edge: false });
-    H.sphere(fac, 0.15, 0xe8e0cc, 0, 9.28, 0, { mat: H.mat(trim) });
-    H.box(g, 1.4, 0.18, 0.9, 0x8a8172, 1.42, 0, 3.1);
-    /* hoist: rope + sofa */
-    var hoist = H.group(lean, 0, 0, 0);
-    var rope = H.cyl(hoist, 0.022, 0.022, 5.4, 5, 0xd8cdb2, 0, 3.6, 3.35, { edge: false });
-    var sofa = H.group(hoist, 0, 0.25, 3.35);
-    H.box(sofa, 1.5, 0.55, 0.6, 0x9c4a56, 0, 0, 0);
-    H.box(sofa, 1.5, 0.6, 0.16, 0x8a3f4c, 0, 0.5, -0.24);
-    hoist.visible = false;
-    /* a bicycle on the quay: two wheels, a proper frame, seat and handlebar */
-    var bike = H.group(g, -3.3, 0, 3.6); bike.rotation.y = 0.3;
-    [[-0.55], [0.55]].forEach(function (p) {
-      var w = new T.Mesh(new T.TorusGeometry(0.34, 0.028, 8, 22), H.mat(0x2b2b2b)); w.position.set(p[0], 0.34, 0); bike.add(w);
-      var hub = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 0.07, 8), H.mat(0x8a8a8a));
-      hub.rotation.x = Math.PI / 2; hub.position.set(p[0], 0.34, 0); bike.add(hub);
-      [0, 1.05, 2.1].forEach(function (a) {
-        var sp = new T.Mesh(new T.BoxGeometry(0.64, 0.016, 0.016), H.mat(0xb9bdc2));
-        sp.position.set(p[0], 0.34, 0); sp.rotation.z = a; bike.add(sp);
+        if (fi === 3) H.box(facG, 0.72, 0.4, 0.03, 0, x, y + h * 0.56, 2.2, { mat: H.shellMat(0xf3ead2, { rough: 0.9 }) });
       });
     });
-    var frameC = 0x37503e;
-    H.box(bike, 0.92, 0.045, 0.045, frameC, -0.48, 0.6, 0, { edge: false });               // top tube
-    H.box(bike, 0.78, 0.045, 0.045, frameC, 0.08, 0.32, 0, { rz: 0.72, edge: false });      // down tube
-    H.box(bike, 0.5, 0.045, 0.045, frameC, -0.28, 0.36, 0, { rz: 0.5, edge: false });       // seat tube
-    H.box(bike, 0.62, 0.04, 0.04, frameC, -0.32, 0.3, 0, { rz: -0.35, edge: false });       // chain stay
-    H.box(bike, 0.55, 0.04, 0.04, frameC, 0.42, 0.34, 0, { rz: -0.62, edge: false });       // fork
-    H.box(bike, 0.3, 0.05, 0.09, 0x4a3220, -0.42, 0.68, 0, { edge: false });                // saddle
-    H.box(bike, 0.05, 0.16, 0.05, 0x2b2b2b, 0.5, 0.62, 0, { edge: false });                 // stem
-    H.box(bike, 0.05, 0.04, 0.42, 0x2b2b2b, 0.5, 0.72, 0, { edge: false });                 // handlebar
-    H.cyl(bike, 0.09, 0.09, 0.05, 10, 0x8a8a8a, -0.05, 0.3, 0, { rx: Math.PI / 2, edge: false }); // crank
-    /* quay dressing: bollards, lamp post, crates, a moored rowboat */
-    [-5.2, 0.4, 6.0].forEach(function (bx) { H.cyl(g, 0.09, 0.11, 0.5, 8, 0x2b2b2b, bx, 0, 5.9); });
-    H.cyl(g, 0.05, 0.07, 2.6, 8, 0x2b2b2b, -6.4, 0, 5.9);
-    H.sphere(g, 0.16, 0xf3ead2, -6.4, 2.75, 5.9, { edge: false });
-    H.box(g, 0.7, 0.7, 0.7, 0x8a6844, 3.6, 0, 3.4);
-    H.box(g, 0.55, 0.55, 0.55, 0x9a7a52, 3.65, 0.7, 3.35);
-    var rowboat = H.group(g, 5.6, -0.45, 8.8); rowboat.rotation.y = 0.15;
-    H.box(rowboat, 2.6, 0.35, 0.8, 0x37503e, 0, 0, 0);
-    H.box(rowboat, 1.8, 0.08, 0.5, 0xe5d9bd, 0, 0.35, 0, { edge: false });
-    /* canal boat (toggle) */
-    var boat = H.group(g, -11, -0.1, 8.4); boat.visible = false;
-    H.box(boat, 3.4, 0.5, 1.1, 0x5d3a26, -1.7, 0, -0.55);
-    H.box(boat, 1.6, 0.55, 0.9, 0xe5d9bd, -0.8, 0.5, -0.45);
-    H.box(boat, 0.5, 0.35, 0.5, 0x9c4a56, 0.6, 0.5, -0.3);
-    /* interior: three floors */
-    var inner = H.group(lean, 0, 0, -0.2);
-    for (var fl = 0; fl < 3; fl++) {
-      H.box(inner, 4.2, 0.14, 4.8, 0xa08154, 0, fl * 2.15 + 2.05, 0);
-    }
-    H.box(inner, 1.5, 0.75, 0.8, 0x7a4a28, -1.0, 0.15, 0.9);
-    H.box(inner, 0.9, 0.5, 0.5, 0x4a6fa5, 0.9, 0.15, 1.1);
-    H.box(inner, 1.7, 0.35, 0.9, 0x6b3f22, -0.9, 2.3, -1.5);
-    H.box(inner, 1.55, 0.13, 0.8, 0xe8e0cc, -0.9, 2.65, -1.5);
-    H.box(inner, 0.7, 1.5, 0.35, 0x8a5a28, 1.5, 4.45, -1.9);
-    H.box(inner, 1.1, 0.7, 0.55, 0x9c4a56, -1.2, 4.45, 0.6);
-    for (var st = 0; st < 5; st++) H.box(inner, 0.7, 0.12, 0.34, 0x8a6844, 1.55, 0.2 + st * 0.42, 1.9 - st * 0.36); // stair flight
-    var refs = { hoist: hoist, sofa: sofa, boat: boat, winPivots: winPivots, glassMat: glassMat, lampMatC: lampMatC, hoistOn: false, t: 0 };
+
+    /* door: surround, fanlight, leaf on a pivot, stoop */
+    var doorM = H.shellMat(0x2f4a3a, { rough: 0.6 });
+    H.box(facG, 1.14, 1.76, 0.08, 0, 1.4, 0.28, 2.12, { mat: trimM });
+    H.box(facG, 0.84, 0.26, 0.04, 0, 1.4, 1.72, 2.16, { mat: glassM });
+    var doorPivot = H.group(facG, 0.98, 0.28, 2.16);
+    H.box(doorPivot, 0.84, 1.4, 0.06, 0, 0.42, 0, 0, { mat: doorM });
+    H.box(doorPivot, 0.6, 0.5, 0.02, 0, 0.42, 0.72, 0.035, { mat: H.shellMat(0x27402f, { rough: 0.6 }) });
+    H.sphere(doorPivot, 0.04, 0, 0.74, 0.7, 0.05, { mat: H.shellMat(0xd9a441, { rough: 0.35, metal: 0.7 }), seg: 8, rings: 6 });
+    H.box(g, 1.7, 0.14, 0.6, 0, 1.4, 0, 2.5, { mat: stoneM });
+    H.box(g, 1.46, 0.14, 0.38, 0, 1.4, 0.14, 2.4, { mat: stoneM });
+
+    /* geranium boxes under the ground-floor windows, house number */
+    [-1.4, 0].forEach(function (fx) {
+      H.box(facG, 0.86, 0.16, 0.2, 0, fx, 0.48, 2.22, { mat: H.shellMat(0x7a4a28, { rough: 0.9 }) });
+      [-0.26, 0, 0.26].forEach(function (dx) { H.blob(facG, 0.1, 0xc25e7a, fx + dx, 0.7, 2.22, { mat: H.shellMat(0xc25e7a, { rough: 0.9 }), seed: 9 + dx * 10, detail: 1 }); });
+    });
+    H.box(facG, 0.26, 0.2, 0.03, 0, 0.62, 2.3, 2.13, { mat: H.shellMat(0x2b3a4a, { rough: 0.5 }) });
+
+    /* stepped gable with stone caps, finial and the hoisting beam */
+    var gableG = H.group(lean, 0, WH, 0);
+    [[3.4, 0.75], [2.4, 0.75], [1.4, 0.75], [0.6, 0.7]].forEach(function (st, i) {
+      var y = i === 0 ? 0 : i === 1 ? 0.75 : i === 2 ? 1.5 : 2.25;
+      H.box(gableG, st[0], st[1], 0.3, 0, 0, y, 1.95, { mat: facM });
+      H.box(gableG, st[0] + 0.14, 0.08, 0.38, 0, 0, y + st[1], 1.95, { mat: trimM });
+    });
+    H.sphere(gableG, 0.15, 0, 0, 3.16, 1.95, { mat: trimM });
+    var beam = H.box(gableG, 0.16, 0.16, 1.3, 0, 0, 2.55, 2.6, { mat: H.shellMat(0x4c4238, { rough: 0.8 }) });
+    H.box(gableG, 0.06, 0.5, 0.06, 0, 0, 2.3, 2.3, { mat: H.shellMat(0x4c4238, { rough: 0.8 }), rx: 0.5 });
+
+    /* ---------- interior: four floors, front room on the first ---------- */
+    var inner = H.group(lean, 0, 0, ZC);
+    var floorM = H.mat(0xa08154, { maps: H.TX.wood({ boards: 6, tint: 'canal' }), rough: 0.8 });
+    H.setRepeat(floorM, 2, 2);
+    /* boards run along the facade, so a floor seen from above never reads as a wall */
+    [floorM.map, floorM.normalMap, floorM.roughnessMap].forEach(function (t) { t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; });
+    [2.15, 3.95, 5.75].forEach(function (fy) { H.box(inner, W - 0.4, 0.14, D - 0.4, 0, 0, fy, 0, { mat: floorM }); });
+    /* stair flights along the right wall */
+    [[0, 2.15], [2.15, 3.95], [3.95, 5.75]].forEach(function (lv) {
+      var rise = lv[1] - lv[0];
+      H.box(inner, 1.7, 0.07, 0.7, 0x8a6844, 1.0, lv[0] + rise * 0.5 - 0.03, 1.55, { rz: Math.atan2(rise, 1.5) });
+      H.box(inner, 1.7, 0.05, 0.05, 0x6b4a2a, 1.0, lv[0] + rise * 0.5 + 0.5, 1.22, { rz: Math.atan2(rise, 1.5) });
+    });
+    /* ground floor: kitchen */
+    H.box(inner, 1.5, 0.07, 0.9, 0x8a5a28, -0.9, 0.72, 0.4);
+    [[-1.5, 0.4], [-0.3, 0.4], [-0.9, 1.0], [-0.9, -0.2]].forEach(function (p) {
+      H.box(inner, 0.07, 0.72, 0.07, 0x6b4a2a, p[0] - 0.3, 0, p[1] - 0.3);
+      H.box(inner, 0.07, 0.72, 0.07, 0x6b4a2a, p[0] + 0.3, 0, p[1] - 0.3);
+      H.box(inner, 0.07, 0.72, 0.07, 0x6b4a2a, p[0] - 0.3, 0, p[1] + 0.3);
+      H.box(inner, 0.07, 0.72, 0.07, 0x6b4a2a, p[0] + 0.3, 0, p[1] + 0.3);
+    });
+    H.box(inner, 0.9, 1.5, 0.45, 0x4a6fa5, -1.5, 0, -1.7);           /* dresser */
+    H.cyl(inner, 0.32, 0.36, 0.85, 14, 0x2b2b2b, 1.3, 0, -1.6);       /* stove */
+    H.cyl(inner, 0.1, 0.1, 1.5, 8, 0x2b2b2b, 1.3, 0.85, -1.6);
+    H.box(inner, 0.5, 0.4, 0.4, 0xc8572b, -0.9, 0.79, 0.4);           /* pot on the table */
+    /* first floor: the front room */
+    H.box(inner, 2.6, 0.03, 1.7, 0, -0.6, 2.3, 0.5, { mat: H.mat(0x9c4a56, { maps: H.TX.rug(), rough: 0.95 }) });
+    H.box(inner, 1.5, 0.42, 0.7, 0x4a6fa5, -0.9, 2.3, -1.5);          /* sofa */
+    H.box(inner, 1.5, 0.55, 0.16, 0x3d5f8f, -0.9, 2.72, -1.82);
+    H.box(inner, 0.16, 0.3, 0.7, 0x3d5f8f, -1.62, 2.72, -1.5);
+    H.box(inner, 0.16, 0.3, 0.7, 0x3d5f8f, -0.18, 2.72, -1.5);
+    H.cyl(inner, 0.38, 0.38, 0.05, 18, 0x6b3f22, -0.6, 2.6, 0.4);     /* round table */
+    H.cyl(inner, 0.06, 0.1, 0.3, 10, 0x6b3f22, -0.6, 2.3, 0.4);
+    H.box(inner, 0.5, 1.7, 0.3, 0x7a4a28, 1.4, 2.3, -1.7);            /* cabinet */
+    H.box(inner, 0.8, 0.55, 0.04, 0x2f5d63, -1.0, 3.05, -2.2);        /* paintings */
+    H.box(inner, 0.6, 0.45, 0.04, 0xc08a3e, 0.1, 3.1, -2.2);
+    /* second floor: bedroom */
+    H.box(inner, 1.6, 0.3, 1.1, 0x7a4a28, -1.0, 4.1, -1.5);
+    H.box(inner, 1.56, 0.14, 1.06, 0xe8e0cc, -1.0, 4.4, -1.5);
+    H.box(inner, 1.6, 0.5, 0.1, 0x6b3f22, -1.0, 4.4, -2.02);
+    H.box(inner, 0.8, 1.6, 0.4, 0x8a5a28, 1.35, 4.1, -1.8);           /* wardrobe */
+    H.box(inner, 0.5, 0.45, 0.4, 0x9c4a56, 0.4, 4.1, 0.6);            /* chest */
+    /* third floor: warehouse attic */
+    [[-1.4, 0, -1.5, 0.7], [-0.6, 0, -1.7, 0.55], [-1.3, 0.7, -1.5, 0.5], [0.2, 0, -1.6, 0.6]].forEach(function (c) {
+      H.box(inner, c[3], c[3], c[3], 0x8a6844, c[0], 5.9 + c[1], c[2]);
+    });
+    H.cyl(inner, 0.26, 0.26, 0.7, 12, 0x6b4a2a, 1.2, 5.9, -1.6);      /* barrel */
+    H.cyl(inner, 0.26, 0.26, 0.7, 12, 0x6b4a2a, 0.6, 5.9, -1.8);
+
+    /* ---------- quay dressing ---------- */
+    var lampM = H.mat(0xf3ead2, { rough: 0.5, emissive: 0xffb45e, emissiveIntensity: 0 });
+    var lampL = H.lamp(g, -4.2, 2.7, 3.0, { color: 0xffb866, intensity: 2.4, dist: 8 });
+    var lampL2 = H.lamp(lean, 0, 3.2, 1.2, { color: 0xffb866, intensity: 2.2, dist: 7 });
+    H.cyl(g, 0.06, 0.09, 2.6, 8, 0x2b2b2b, -4.2, 0, 3.0);
+    H.sphere(g, 0.17, 0, -4.2, 2.72, 3.0, { mat: lampM });
+    H.cyl(g, 0.13, 0.13, 0.06, 10, 0x2b2b2b, -4.2, 2.86, 3.0);
+    [-3.6, 0.2, 4.0].forEach(function (bx) { H.cyl(g, 0.1, 0.12, 0.5, 8, 0x2b2b2b, bx, 0, 3.1); });
+    H.box(g, 0.7, 0.7, 0.7, 0x8a6844, 3.6, 0, 2.6);
+    H.box(g, 0.55, 0.55, 0.55, 0x9a7a52, 3.65, 0.7, 2.55);
+    H.box(g, 0.6, 0.45, 0.5, 0x7a4a28, 4.3, 0, 2.7);
+    /* a bicycle against the facade */
+    var bike = H.group(g, -2.5, 0, 2.6); bike.rotation.y = 0.25;
+    var bikeM = H.mat(0x2b2b2b, { rough: 0.5 }), frameM2 = H.mat(0x37503e, { rough: 0.45, metal: 0.3 });
+    [-0.55, 0.55].forEach(function (px) {
+      H.mesh(bike, new T.TorusGeometry(0.34, 0.026, 8, 22), bikeM, px, 0.34, 0, { rx: 0 });
+      H.cyl(bike, 0.045, 0.045, 0.07, 8, 0, px, 0.305, 0, { rx: Math.PI / 2, mat: H.mat(0x8a8a8a, { rough: 0.4, metal: 0.6 }) });
+      [0, 1.05, 2.1].forEach(function (a) { H.box(bike, 0.64, 0.016, 0.016, 0, px, 0.332, 0, { rz: a, mat: H.mat(0xb9bdc2, { rough: 0.4, metal: 0.6 }) }); });
+    });
+    H.box(bike, 0.92, 0.045, 0.045, 0, -0.48, 0.6, 0, { mat: frameM2 });
+    H.box(bike, 0.78, 0.045, 0.045, 0, 0.08, 0.32, 0, { rz: 0.72, mat: frameM2 });
+    H.box(bike, 0.5, 0.045, 0.045, 0, -0.28, 0.36, 0, { rz: 0.5, mat: frameM2 });
+    H.box(bike, 0.62, 0.04, 0.04, 0, -0.32, 0.3, 0, { rz: -0.35, mat: frameM2 });
+    H.box(bike, 0.55, 0.04, 0.04, 0, 0.42, 0.34, 0, { rz: -0.62, mat: frameM2 });
+    H.box(bike, 0.3, 0.05, 0.1, 0, -0.42, 0.68, 0, { mat: H.mat(0x4a3220, { rough: 0.8 }) });
+    H.box(bike, 0.05, 0.16, 0.05, 0, 0.5, 0.62, 0, { mat: bikeM });
+    H.box(bike, 0.05, 0.04, 0.42, 0, 0.5, 0.72, 0, { mat: bikeM });
+    /* moored rowboat */
+    var rowboat = H.group(g, 3.0, -0.5, 4.3); rowboat.rotation.y = 0.12;
+    H.box(rowboat, 2.4, 0.32, 0.8, 0, 0, 0, 0, { mat: H.mat(0x37503e, { rough: 0.7 }) });
+    H.box(rowboat, 2.0, 0.06, 0.6, 0, 0, 0.32, 0, { mat: H.mat(0xe5d9bd, { rough: 0.85 }) });
+    H.cyl(rowboat, 0.05, 0.05, 0.5, 8, 0, -0.7, 0.32, 0.2, { rz: Math.PI / 2, mat: H.mat(0x8a6844, { rough: 0.8 }) });
+
+    /* ---------- toggles ---------- */
+    var hoist = H.group(lean, 0, 0, 0);
+    var rope = H.cyl(hoist, 0.022, 0.022, 5.6, 6, 0, 0, 3.5, 3.05, { mat: H.mat(0xd8cdb2, { rough: 0.9 }) });
+    var sofa = H.group(hoist, 0, 0.3, 3.05);
+    H.box(sofa, 1.5, 0.5, 0.6, 0, 0, 0, 0, { mat: H.mat(0x9c4a56, { rough: 0.85 }) });
+    H.box(sofa, 1.5, 0.55, 0.16, 0, 0, 0.5, -0.24, { mat: H.mat(0x8a3f4c, { rough: 0.85 }) });
+    H.box(sofa, 0.16, 0.3, 0.6, 0, -0.68, 0.5, 0, { mat: H.mat(0x8a3f4c, { rough: 0.85 }) });
+    H.box(sofa, 0.16, 0.3, 0.6, 0, 0.68, 0.5, 0, { mat: H.mat(0x8a3f4c, { rough: 0.85 }) });
+    hoist.visible = false;
+
+    var boat = H.group(g, -12, -0.44, 4.6); boat.visible = false;
+    H.box(boat, 3.4, 0.42, 1.1, 0, -1.7, 0, 0, { mat: H.mat(0x5d3a26, { rough: 0.8 }) });
+    H.box(boat, 1.7, 0.5, 0.9, 0, -0.9, 0.42, 0, { mat: H.mat(0xe5d9bd, { rough: 0.85 }) });
+    H.box(boat, 0.5, 0.3, 0.5, 0, 0.5, 0.42, 0, { mat: H.mat(0x9c4a56, { rough: 0.85 }) });
+
+    var market = H.group(g, -3.9, 0, 2.3); market.visible = false;
+    H.box(market, 2.2, 0.8, 0.9, 0, 0, 0, 0, { mat: H.mat(0x8a6844, { rough: 0.85 }) });
+    H.box(market, 2.4, 0.06, 1.1, 0, 0, 0.8, 0, { mat: H.mat(0x6b4a2a, { rough: 0.8 }) });
+    [[-1.05, 0.95], [1.05, 0.95]].forEach(function (p) { H.cyl(market, 0.035, 0.035, 1.5, 6, 0, p[0], 0.8, 0.4, { mat: H.mat(0x6b4a2a, { rough: 0.8 }) }); });
+    var awn = H.box(market, 2.5, 0.04, 1.3, 0, 0, 2.2, 0.15, { mat: H.mat(0xc8572b, { rough: 0.85 }), rx: 0.28 });
+    for (var ai = 0; ai < 5; ai++) H.box(market, 0.26, 0.045, 1.3, 0, -1.0 + ai * 0.5, 2.205, 0.15, { mat: H.mat(0xf3ead2, { rough: 0.85 }), rx: 0.28 });
+    [[-0.8, 0xc25e7a], [-0.25, 0xe2b24a], [0.3, 0xc8572b], [0.85, 0xf3ead2]].forEach(function (f, i) {
+      H.cyl(market, 0.16, 0.12, 0.22, 10, 0, f[0], 0.86, 0, { mat: H.mat(0x7a4a28, { rough: 0.9 }) });
+      H.blob(market, 0.2, 0, f[0], 1.18, 0, { mat: H.mat(f[1], { rough: 0.9 }), seed: 20 + i, detail: 1 });
+    });
+    H.box(market, 0.6, 0.6, 0.6, 0, 1.6, 0, 0.3, { mat: H.mat(0x9a7a52, { rough: 0.85 }) });
+
+    var refs = { hoist: hoist, sofa: sofa, boat: boat, market: market, winPivots: winPivots, doorPivot: doorPivot,
+      glassM: glassM, lampM: lampM, lampL: lampL, lampL2: lampL2, hoistOn: false, t: 0 };
+
     return {
-      group: g, frame: { size: 11.6, cy: 3.6 }, facadeMats: [brickMat],
-      cutParts: [fac, roofG], interior: inner,
+      group: g, frame: { size: 14.4, cy: 3.9 }, foot: 5.2, card: 10.4, base: base,
+      cut: { n: [0, 0, -1], from: 4.6, to: 0.9 },
+      interior: inner,
       arch: [
-        { obj: fac, dir: [0, 0, 3.0], label: 'THE FACADE', sub: 'taxed by its width — so it grew tall', anchor: H.anchor(fac, 0, 5.2, 0.4), lo: [120, -30] },
-        { obj: roofG, dir: [0, 2.8, 0], label: 'STEEP ROOF', sub: 'attic for warehouse goods', anchor: H.anchor(roofG, 1.2, 1.0, 0), lo: [110, -44] },
-        { obj: body, dir: [0, 0, -2.8], label: 'THE BACK WALL', sub: 'front house, back house, courtyard between', anchor: H.anchor(body, -1.6, 0.4, 0), lo: [-140, -10] },
-        { obj: beam, dir: [0, 1.0, 1.4], label: 'HOISTING BEAM', sub: 'furniture goes up the outside', anchor: H.anchor(beam, 0, 0.1, 0.55), lo: [120, 30] },
-        { obj: inner, dir: [0, 0, 0.9], label: 'FRONT ROOM', sub: 'the best light, the best room', anchor: H.anchor(inner, 0, 1.0, 1.2), lo: [-130, 60] }
+        { obj: facG, dir: [0, 0, 3.2], label: 'THE FACADE', sub: 'taxed by its width — so it grew tall', zh: { label: '临街立面', sub: '按面宽征税，所以只能往高里长' }, anchor: H.anchor(facG, 1.5, 4.6, 2.3) },
+        { obj: gableG, dir: [0, 2.6, 0.8], label: 'STEPPED GABLE', sub: 'hides the roof from the street', zh: { label: '阶梯山墙', sub: '把屋顶藏在街上看不见的地方' }, anchor: H.anchor(gableG, 1.0, 1.4, 2.2) },
+        { obj: beam, dir: [0, 1.2, 1.8], label: 'HOISTING BEAM', sub: 'furniture goes up the outside', zh: { label: '吊梁', sub: '大件家具从屋外吊上去' }, anchor: H.anchor(beam, 0, 0.1, 0.5) },
+        { obj: roofG, dir: [0, 3.0, -1.4], label: 'STEEP ROOF', sub: 'attic for warehouse goods', zh: { label: '陡屋顶', sub: '阁楼里堆着货' }, anchor: H.anchor(roofG, 1.3, 1.0, -0.6) },
+        { obj: bodyG, dir: [0, 0, -3.0], label: 'THE BACK WALL', sub: 'front house, back house, courtyard between', zh: { label: '后墙', sub: '前屋、后屋，中间隔着天井' }, anchor: H.anchor(bodyG, -1.6, 1.2, -2.9) },
+        { obj: inner, dir: [0, 0, 1.0], label: 'THE FRONT ROOM', sub: 'the best light, the best room', zh: { label: '临街前厅', sub: '最好的光，最好的房间' }, anchor: H.anchor(inner, 0.4, 3.0, 1.2) }
       ],
       toggles: [
-        { id: 'hoist', label: 'Hoist the sofa', offLabel: 'Lower the sofa', cardT: 'UP THE OUTSIDE',
+        {
+          id: 'hoist', label: 'Hoist the sofa', offLabel: 'Lower the sofa',
+          zh: { label: '吊起沙发', offLabel: '把沙发放下来', cardT: '从屋外吊上去', cardText: '屋里的楼梯陡得像梯子，所以大件——钢琴、沙发、成袋的香料——都走外墙的吊梁。前倾不是毛病，是为了让吊着的货荡过下面一排排窗户。' },
+          cardT: 'UP THE OUTSIDE',
           cardText: 'Stairs inside are near-vertical ladders, so everything big — pianos, sofas, sacks of spice — travels up the facade on the hoisting beam. The forward lean is not a flaw; it is the crane clearance.',
-          anchor: H.anchor(hoist, 0, 6.2, 3.35),
-          apply: function (inst, on) { refs.hoistOn = on; refs.hoist.visible = true; } },
-        { id: 'boat', label: 'A boat passes', offLabel: 'The canal rests', cardT: 'THE CANAL',
+          anchor: H.anchor(hoist, 0, 6.4, 3.05),
+          apply: function (inst, on) { refs.hoistOn = on; refs.hoist.visible = true; }
+        },
+        {
+          id: 'boat', label: 'A boat passes', offLabel: 'The canal rests',
+          zh: { label: '有船经过', offLabel: '运河静下来', cardT: '运河', cardText: '三百年里，这条运河才是真正的街道：货由驳船送到水门，临街的大房间则看着整个贸易世界的船来船往。' },
+          cardT: 'THE CANAL',
           cardText: 'For three centuries the canal was the street that mattered: goods arrived by barge at the water door, and the grand front room looked out on the traffic of the whole trading world.',
-          anchor: H.anchor(boat, 0, 1.2, 0),
-          apply: function (inst, on) { refs.boat.visible = on; if (on) refs.boat.position.x = -11; } },
-        { id: 'windows', grp: 'house', label: 'Open the windows', offLabel: 'Close the windows', cardT: 'TALL SASH WINDOWS',
+          anchor: H.anchor(boat, 0, 1.0, 0),
+          apply: function (inst, on) { refs.boat.visible = on; if (on) refs.boat.position.x = -12; }
+        },
+        {
+          id: 'windows', grp: 'house', label: 'Open the windows', offLabel: 'Close the windows',
+          zh: { label: '推开窗户', offLabel: '关上窗户', cardT: '高高的推拉窗', cardText: '玻璃越便宜，窗就开得越大，直到立面上玻璃比砖还多——既是财力的展示，也给家里接待客人的前厅灌进一屋子的光。' },
+          cardT: 'TALL SASH WINDOWS',
           cardText: 'Windows grew as glass grew cheaper, until the facade was more glass than brick — a display of wealth, and a flood of light for the front room where the family received its guests.',
-          anchor: H.anchor(fac, 0, 3.4, 0.4),
-          apply: function (inst, on) { refs.winPivots.forEach(function (p) { p.userData.target = on ? -1.7 : 0; }); } },
-        { id: 'lamps', label: 'Light the lamps', offLabel: 'Blow out the lamps', cardT: 'EVENING ON THE CANAL',
+          anchor: H.anchor(facG, 0, 3.2, 2.4),
+          apply: function (inst, on) { refs.winPivots.forEach(function (p) { p.userData.target = on ? -1.6 : 0; }); }
+        },
+        {
+          id: 'door', grp: 'house', label: 'Open the door', offLabel: 'Close the door',
+          zh: { label: '开门', offLabel: '关门', cardT: '临水的大门', cardText: '大门开在运河一侧，门前两级台阶正好高出水面：涨潮时船能直接靠到门口，货物一步就搬进屋。' },
+          cardT: 'THE WATER DOOR',
+          cardText: 'The front door faces the water, and its two steps sit just above the tide line: at high water a boat can come right up to the threshold and cargo is carried straight inside.',
+          anchor: H.anchor(doorPivot, 0.42, 0.9, 0.1),
+          apply: function (inst, on) { refs.doorPivot.userData.target = on ? -1.7 : 0; }
+        },
+        {
+          id: 'market', label: 'Market day', offLabel: 'Pack the stall away',
+          zh: { label: '集市日', offLabel: '收摊', cardT: '运河边的集市', cardText: '直到今天，运河边上的桥头和街角仍有露天摊位：鲜花、奶酪、鲱鱼。摊主把货从船上卸下来，一上午就摆在岸上。' },
+          cardT: 'MARKET ON THE QUAY',
+          cardText: 'Even now the bridges and corners along the canals keep open stalls: flowers, cheese, herring. The goods come off the boats in the morning and sit on the quay until they are gone.',
+          anchor: H.anchor(market, 0, 1.6, 0.2),
+          apply: function (inst, on) { refs.market.visible = on; }
+        },
+        {
+          id: 'lamps', light: true, label: 'Light the lamps', offLabel: 'Blow out the lamps',
+          zh: { label: '点灯', offLabel: '吹灯', cardT: '运河的傍晚', cardText: '天一黑，高窗一扇一扇亮起来，在运河的水面上再照一遍。阿姆斯特丹人习惯不拉窗帘——亮着灯的房间本身就是晚上的戏台。' },
+          cardT: 'EVENING ON THE CANAL',
           cardText: 'At dusk the tall windows light up one by one and double themselves in the canal water. Amsterdammers traditionally leave the curtains open — the lit room itself is the evening’s theatre.',
-          anchor: H.anchor(fac, -1.45, 5.4, 0.4),
-          apply: function (inst, on) { refs.glassMat.emissive.setHex(on ? 0xc07f2a : 0x000000); refs.lampMatC.emissive.setHex(on ? 0xd98a2e : 0x000000); } }
+          anchor: H.anchor(facG, -1.4, 6.6, 2.4),
+          apply: function (inst, on) {
+            refs.glassM.emissive.setHex(on ? 0xc07f2a : 0x000000); refs.glassM.emissiveIntensity = on ? 1.4 : 0;
+            refs.lampM.emissiveIntensity = on ? 1.6 : 0;
+            refs.lampL.userData.on = on ? 2.4 : 0; refs.lampL2.userData.on = on ? 2.2 : 0;
+          }
+        }
       ],
-      tick: function (dt) {
+      tick: function (dt, t) {
         refs.t += dt;
         if (refs.hoist.visible) {
-          var target = refs.hoistOn ? 3.1 : 0.25;
+          var target = refs.hoistOn ? 3.4 : 0.3;
           refs.sofa.position.y += (target - refs.sofa.position.y) * Math.min(1, dt * 1.6);
           refs.sofa.rotation.z = Math.sin(refs.t * 1.4) * 0.045;
-          if (!refs.hoistOn && refs.sofa.position.y < 0.35) refs.hoist.visible = false;
+          rope.scale.y = Math.max(0.05, (9.0 - refs.sofa.position.y - 0.9) / 5.6);
+          rope.position.y = refs.sofa.position.y + 0.9 + rope.scale.y * 2.8;
+          if (!refs.hoistOn && refs.sofa.position.y < 0.4) refs.hoist.visible = false;
         }
         if (refs.boat.visible) {
           refs.boat.position.x += dt * 1.5;
-          refs.boat.position.y = -0.1 + Math.sin(refs.t * 2) * 0.03;
+          refs.boat.position.y = -0.44 + Math.sin(refs.t * 2) * 0.025;
           if (refs.boat.position.x > 12) refs.boat.position.x = -12;
         }
         refs.winPivots.forEach(function (p) {
-          var t = p.userData.target || 0;
-          p.rotation.y += (t - p.rotation.y) * Math.min(1, dt * 6);
+          var tg = p.userData.target || 0;
+          p.rotation.y += (tg - p.rotation.y) * Math.min(1, dt * 6);
         });
-      }
-    };
-  }
-});
-
-/* ================= No.4 — THE RIAD ================= */
-window.HOUSES.push({
-  id: 'riad', no: '4', nav: 'Marrakech riad', title: 'Marrakech riad',
-  place: 'THE MEDINA · MARRAKECH · MOROCCO', cover: '#7a4a63',
-  intro: 'A riad in the Marrakech medina: from the alley you see almost nothing — a plain earth wall and one low door. Inside, the house turns its back on the street and opens everything onto a courtyard of orange trees, tilework and water, private as a held breath.',
-  colors: [
-    { name: 'tadelakt sand', css: '#c8a37e', val: 0xc8a37e },
-    { name: 'terracotta', css: '#b06a44', val: 0xb06a44 },
-    { name: 'rose', css: '#d9a08a', val: 0xd9a08a },
-    { name: 'olive', css: '#9a9a6d', val: 0x9a9a6d },
-    { name: 'chalk', css: '#ece2cd', val: 0xece2cd }
-  ],
-  build: function (H) {
-    var T = H.THREE, g = H.group(null, 0, 0, 0); g.rotation.y = 0.6;
-    var wallMat = H.mat(0xc8a37e), cream = 0xf0e7d3, teal = 0x2e7f7a;
-    H.plane(g, 13, 13, 0xd8cdb2, 0, -0.01, 0);
-    H.shadow(g, 5.2, 5.2, 0.3, 0.3);
-    /* exterior walls: back, left, right + front arch wall (cut part) */
-    H.box(g, 9.2, 4.6, 0.45, 0, 0, 0, -4.4, { mat: wallMat });
-    H.box(g, 0.45, 4.6, 9.2, 0, -4.4, 0, 0, { mat: wallMat });
-    H.box(g, 0.45, 4.6, 9.2, 0, 4.4, 0, 0, { mat: wallMat });
-    var front = H.archWall(g, 9.2, 4.6, 0.45, 0, 1.7, 3.0, 0, 0, 4.4, { mat: wallMat });
-    front.userData.cutOff = new T.Vector3(0, -2.6, 2.4); // front wall sinks away
-    var doorPivot = H.group(g, -0.62, 0, 4.45);
-    var door = H.box(doorPivot, 1.3, 2.6, 0.1, 0x7a4a28, 0.62, 0.1, 0);
-    /* a lantern hangs by the street door */
-    H.box(g, 0.5, 0.07, 0.07, 0x4a3220, 1.45, 3.1, 4.5, { edge: false });
-    H.box(g, 0.2, 0.3, 0.2, 0x8a6a1f, 1.62, 2.72, 4.5);
-    H.box(doorPivot, 0.2, 0.2, 0.06, 0xc9a227, 1.05, 1.3, 0.08, { edge: false });
-    /* roof slab + parapet + pergola (cut part) */
-    var roofG = H.group(g, 0, 4.6, 0); roofG.userData.cutOff = new T.Vector3(0, 3.2, 0);
-    H.box(roofG, 9.6, 0.3, 9.6, 0, 0, 0, 0, { mat: wallMat });
-    H.box(roofG, 9.6, 0.55, 0.25, 0, 0, 0.3, 4.55, { mat: wallMat });
-    H.box(roofG, 9.6, 0.55, 0.25, 0, 0, 0.3, -4.55, { mat: wallMat });
-    for (var px = -3; px <= 3; px += 3) H.cyl(roofG, 0.07, 0.07, 1.1, 8, 0x7a4a28, px, 0.3, -3.4);
-    for (var pz = -3.6; pz <= -1.4; pz += 0.55) H.box(roofG, 6.6, 0.07, 0.3, 0x8a5a28, 0, 1.42, pz, { edge: false });
-    var teaSet = H.group(roofG, 2.6, 0.3, 2.6); teaSet.visible = false;
-    H.cyl(teaSet, 0.5, 0.4, 0.3, 10, 0xc9a227, 0, 0, 0);
-    H.sphere(teaSet, 0.16, 0xd8d3c3, 0, 0.42, 0, { sy: 0.8 });
-    H.cyl(teaSet, 0.05, 0.07, 0.14, 8, 0xd8d3c3, 0.35, 0.3, 0.2);
-    /* interior: the courtyard */
-    var inner = H.group(g, 0, 0, 0);
-    var tile = H.tileTex('#2e7f7a', '#e8f0e8');
-    var floorM = H.plane(inner, 6.6, 6.6, 0, 0, 0.02, 0, { mat: H.mat(0xffffff, { map: tile }) });
-    floorM.material.map.repeat.set(2, 2);
-    /* gallery: arch panels on 4 sides, two levels */
-    function gallerySide(rotY, x, z) {
-      var s = H.group(inner, x, 0, z); s.rotation.y = rotY;
-      H.archWall(s, 6.6, 2.6, 0.3, cream, 1.5, 2.2, 0, 0, 0);
-      H.box(s, 6.6, 0.8, 0.32, 0, 0, 0, 0, { mat: H.mat(0xffffff, { map: tile }) });
-      H.archWall(s, 6.6, 1.9, 0.3, cream, 1.3, 1.6, 0, 2.6, 0);
-      return s;
-    }
-    var galS = gallerySide(0, 0, 3.3), galN = gallerySide(Math.PI, 0, -3.3),
-        galE = gallerySide(Math.PI / 2, 3.3, 0), galW = gallerySide(-Math.PI / 2, -3.3, 0);
-    galS.userData.cutOff = new T.Vector3(0, -2.2, 2.6); // front gallery sinks away in Cut-out
-    /* fountain */
-    var fount = H.group(inner, 0, 0, 0);
-    H.cyl(fount, 1.05, 1.15, 0.55, 8, teal, 0, 0, 0);
-    H.disc(fount, 0.95, 0x7fc4bd, 0, 0.5, 0);
-    H.cyl(fount, 0.12, 0.16, 0.5, 8, teal, 0, 0.5, 0);
-    var jet = H.cone(fount, 0.16, 0.75, 8, 0xbfe3de, 0, 0.95, 0, { transparent: true, opacity: 0.75, edge: false });
-    jet.visible = false;
-    var ripples = [];
-    [0.4, 0.65].forEach(function (r) {
-      var ring = new T.Mesh(new T.RingGeometry(r, r + 0.05, 26), H.mat(0xe8f4f1, { transparent: true, opacity: 0.7, side: T.DoubleSide }));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.52; ring.visible = false; fount.add(ring); ripples.push(ring);
-    });
-    /* orange trees */
-    var fruitMat = H.mat(0x7fae4e);
-    function tree(x, z) {
-      var t = H.group(inner, x, 0, z);
-      H.cyl(t, 0.42, 0.34, 0.5, 10, 0xa8573a, 0, 0, 0);
-      H.cyl(t, 0.07, 0.1, 1.1, 8, 0x6b4a2a, 0, 0.5, 0);
-      H.sphere(t, 0.95, 0x4e7d3a, 0, 2.1, 0);
-      [[0.5, 1.8, 0.3], [-0.55, 2.2, 0.2], [0.1, 2.5, -0.4], [-0.2, 1.7, -0.5], [0.65, 2.3, -0.2]].forEach(function (p) {
-        H.sphere(t, 0.13, 0, p[0], p[1], p[2], { mat: fruitMat, edge: false });
-      });
-      return t;
-    }
-    var tree1 = tree(-2.2, -2.2), tree2 = tree(2.2, 2.2);
-    /* lanterns at gallery corners */
-    var lantMat = H.mat(0x8a6a1f);
-    [[-3.1, -3.1], [3.1, -3.1], [-3.1, 3.1], [3.1, 3.1]].forEach(function (p) {
-      H.box(inner, 0.22, 0.34, 0.22, 0, p[0] - 0.11, 2.2, p[1], { mat: lantMat });
-    });
-    /* a tea table waits in the shade of the gallery */
-    H.cyl(inner, 0.42, 0.34, 0.5, 10, 0xc9a227, -2.6, 0, 0.9);
-    H.sphere(inner, 0.13, 0xd8d3c3, -2.6, 0.6, 0.9, { sy: 0.75, edge: false });
-    /* divan, cedar room doors, extra plants */
-    H.box(inner, 3.2, 0.5, 0.85, 0x8a3b2e, 0, 0.02, -2.75);
-    [[-1.1, 0x2e7f7a], [0, 0xc9962e], [1.1, 0xa03a30]].forEach(function (cu) {
-      H.box(inner, 0.9, 0.34, 0.7, cu[1], cu[0], 0.52, -2.75);
-    });
-    [-2, 0, 2].forEach(function (dx) { H.box(inner, 0.9, 1.9, 0.08, 0x3f6152, dx, 0.05, -3.1); });
-    [[-2.9, 2.9], [2.9, -2.9]].forEach(function (p) {
-      H.cyl(inner, 0.3, 0.24, 0.42, 9, 0xa8573a, p[0], 0, p[1]);
-      H.sphere(inner, 0.5, 0x5d8a46, p[0], 0.85, p[1], { sy: 0.85 });
-    });
-    /* carpets (toggle) */
-    var carpets = H.group(inner, 0, 0, 0); carpets.visible = false;
-    var rugTex = H.tileTex('#a03a30', '#e5c9a0');
-    var r1 = H.plane(carpets, 2.2, 3.2, 0, -1.9, 0.05, 0.6, { mat: H.mat(0xffffff, { map: rugTex }) });
-    var r2 = H.plane(carpets, 2.2, 3.2, 0, 1.9, 0.05, -0.6, { mat: H.mat(0xffffff, { map: rugTex }) });
-    var refs = { doorPivot: doorPivot, jet: jet, ripples: ripples, fruitMat: fruitMat, lantMat: lantMat, carpets: carpets, teaSet: teaSet, t: 0 };
-    return {
-      group: g, frame: { size: 10.6, cy: 2.3 }, facadeMats: [wallMat],
-      cutParts: [roofG, front, galS], interior: inner,
-      arch: [
-        { obj: roofG, dir: [0, 3.0, 0], label: 'ROOF TERRACE', sub: 'breakfast above the medina', anchor: H.anchor(roofG, 2.6, 0.6, 2.6), lo: [110, -40] },
-        { obj: front, dir: [0, 0, 3.2], label: 'THE PLAIN WALL', sub: 'nothing shown to the street', anchor: H.anchor(front, -2.4, 3.4, 0), lo: [-120, -24] },
-        { obj: galS, dir: [0, 0, 2.2], label: 'ARCHED GALLERY', sub: 'rooms open only to the court', anchor: H.anchor(galS, 0, 3.4, 0), lo: [120, 26] },
-        { obj: fount, dir: [0, 1.0, 0], label: 'THE FOUNTAIN', sub: 'the sound of the house', anchor: H.anchor(fount, 0, 0.9, 0), lo: [-120, 44] },
-        { obj: tree1, dir: [-2.2, 0.4, -1.6], label: 'ORANGE TREES', sub: 'shade, scent, and fruit', anchor: H.anchor(tree1, 0, 2.4, 0), lo: [-110, -30] },
-        { obj: door, dir: [0, -0.2, 4.0], label: 'CEDAR DOOR', sub: 'one door, kept low', anchor: H.anchor(doorPivot, 0.6, 2.0, 0), lo: [90, 70] },
-        { obj: floorM, dir: [0, -0.6, 0], label: 'ZELLIGE TILEWORK', sub: 'cut by hand, piece by piece', anchor: H.anchor(floorM, 1.8, 0, 1.8), lo: [110, 64] }
-      ],
-      toggles: [
-        { id: 'fountain', label: 'Turn on the fountain', offLabel: 'Turn off the fountain', cardT: 'WATER IN THE COURT',
-          cardText: 'The fountain is the house’s music and its air-conditioning in one: falling water cools the courtyard air and covers the street noise, so the court feels degrees cooler than the alley outside.',
-          anchor: H.anchor(fount, 0, 1.2, 0),
-          apply: function (inst, on) { refs.jet.visible = on; refs.ripples.forEach(function (r) { r.visible = on; }); } },
-        { id: 'oranges', label: 'Ripen the oranges', offLabel: 'Back to green fruit', cardT: 'BITTER ORANGES',
-          cardText: 'Courtyard orange trees earn their keep three ways: shade for the gallery, blossom scent in spring, and fruit for marmalade and salads through the winter. A riad without its trees is just a well.',
-          anchor: H.anchor(tree1, 0, 2.4, 0),
-          apply: function (inst, on) { refs.fruitMat.color.setHex(on ? 0xe8862a : 0x7fae4e); } },
-        { id: 'lanterns', label: 'Light the lanterns', offLabel: 'Blow out the lanterns', cardT: 'LANTERNS AT DUSK',
-          cardText: 'Pierced-metal lanterns throw patterned light across the tiles — the courtyard’s second decoration, switched on at dusk. The zellige that was blue-green at noon turns to lace and shadow.',
-          anchor: H.anchor(inner, 3.1, 2.5, 3.1),
-          apply: function (inst, on) { refs.lantMat.emissive.setHex(on ? 0xd98a2e : 0x000000); } },
-        { id: 'carpets', label: 'Roll out the carpets', offLabel: 'Roll up the carpets', cardT: 'CARPETS FOR GUESTS',
-          cardText: 'On feast days the tiled floor disappears under carpets and the courtyard becomes the largest room of the house — dinner for forty, a wedding, a whole neighbourhood under the open sky.',
-          anchor: H.anchor(carpets, -1.9, 0.2, 0.6),
-          apply: function (inst, on) { refs.carpets.visible = on; } },
-        { id: 'door', grp: 'house', label: 'Open the door', offLabel: 'Close the door', cardT: 'ONE LOW DOOR',
-          cardText: 'The street door is low, heavy cedar, and often the only opening in the whole street wall. Behind it a bent entrance passage guards the courtyard: even with the door open, no passer-by can see in.',
-          anchor: H.anchor(doorPivot, 0.6, 2.2, 0.2),
-          apply: function (inst, on) { refs.doorPivot.userData.target = on ? -1.7 : 0; } },
-        { id: 'tea', label: 'Tea on the terrace', offLabel: 'Clear the terrace', cardT: 'MINT TEA, UPSTAIRS',
-          cardText: 'The roof terrace is the women’s courtyard and the evening salon: mint tea poured from a height, the medina’s rooftops all around, and the Atlas mountains on the horizon when the air is clear.',
-          anchor: H.anchor(teaSet, 0, 0.7, 0),
-          apply: function (inst, on) { refs.teaSet.visible = on; } }
-      ],
-      tick: function (dt) {
-        refs.t += dt;
-        var dp = refs.doorPivot, tg = dp.userData.target || 0;
-        dp.rotation.y += (tg - dp.rotation.y) * Math.min(1, dt * 6);
-        refs.ripples.forEach(function (r, i) {
-          if (!r.visible) return;
-          var s = 1 + ((refs.t * 0.5 + i * 0.5) % 1) * 0.9;
-          r.scale.set(s, s, 1); r.material.opacity = 0.7 * (1 - ((refs.t * 0.5 + i * 0.5) % 1));
-        });
-      }
-    };
-  }
-});
-
-/* ================= No.5 — THE TURF HOUSE ================= */
-window.HOUSES.push({
-  id: 'turf', no: '5', nav: 'Icelandic turf house', title: 'Icelandic turf house',
-  place: 'SKÓGAR · ICELAND', cover: '#4f6152',
-  intro: 'A turf house in the south of Iceland: stone walls a metre thick, a roof of living grass, and timber only where the weather can be argued with — the gable end that faces the farmyard. Turf was the insulation of a country with almost no trees and all the wind in the world.',
-  colors: [
-    { name: 'rust red', css: '#a03d2d', val: 0xa03d2d },
-    { name: 'tar black', css: '#2e2a26', val: 0x2e2a26 },
-    { name: 'white', css: '#ece7da', val: 0xece7da },
-    { name: 'ochre', css: '#c9962e', val: 0xc9962e },
-    { name: 'fjord blue', css: '#3f6186', val: 0x3f6186 }
-  ],
-  build: function (H) {
-    var T = H.THREE, g = H.group(null, 0, 0, 0); g.rotation.y = 0.6;
-    var woodMat = H.mat(0xa03d2d), stone = 0x7b766c, darkWood = 0x4c3a28;
-    var ground = H.disc(g, 6.2, 0x7d9c58, 0, 0, 0, { mat: H.mat(0xffffff, { map: H.grassTex() }) });
-    ground.material.map.repeat.set(4, 4);
-    H.shadow(g, 3.4, 4.8, 0.3, 0.3);
-    var stoneTex = H.canvasTex(128, 128, function (c) {
-      c.fillStyle = '#8a8478'; c.fillRect(0, 0, 128, 128);
-      c.fillStyle = 'rgba(35,30,22,.16)';
-      for (var i = 0; i < 42; i++) c.fillRect(Math.random() * 128, Math.random() * 128, 12 + Math.random() * 22, 7 + Math.random() * 10);
-      c.fillStyle = 'rgba(255,255,255,.10)';
-      for (var j = 0; j < 26; j++) c.fillRect(Math.random() * 128, Math.random() * 128, 10, 6);
-    });
-    var stoneMat = H.mat(0xffffff, { map: stoneTex });
-    /* stone walls: two long sides + back */
-    H.box(g, 0.7, 2.0, 7.6, 0, -1.95, 0, 0, { mat: stoneMat });
-    H.box(g, 0.7, 2.0, 7.6, 0, 1.95, 0, 0, { mat: stoneMat });
-    H.box(g, 4.6, 2.0, 0.7, 0, 0, 0, -3.45, { mat: stoneMat });
-    H.gable(g, 4.6, 1.7, 0.4, 0, 0, 2.0, -3.6, { mat: stoneMat });
-    /* front timber gable end (facade) */
-    var frontG = H.group(g, 0, 0, 3.8);
-    H.box(frontG, 4.6, 2.0, 0.35, 0, 0, 0, 0, { mat: woodMat });
-    H.gable(frontG, 4.6, 1.7, 0.35, 0, 0, 2.0, 0, { mat: woodMat });
-    var doorPivot = H.group(frontG, -0.48, 0, 0.2);
-    var door = H.box(doorPivot, 0.95, 1.6, 0.09, darkWood, 0.48, 0.05, 0);
-    var winMat = H.mat(0x44586a);
-    [-1.6, 1.3].forEach(function (x) {
-      H.box(frontG, 0.85, 0.95, 0.08, 0xece7da, x, 0.72, 0.2, { edge: false });
-      H.box(frontG, 0.7, 0.8, 0.06, 0, x, 0.79, 0.22, { mat: winMat });
-    });
-    /* roof boards: two sloped panels (cut parts) with rafters — NOT a solid prism */
-    var boardL = H.box(g, 3.2, 0.16, 7.9, darkWood, -1.27, 2.52, 0, { rz: 0.64 });
-    var boardR = H.box(g, 3.2, 0.16, 7.9, darkWood, 1.27, 2.52, 0, { rz: -0.64 });
-    [-1.2, -0.4, 0.4, 1.2].forEach(function (dx) {
-      H.box(boardL, 0.14, 0.14, 7.6, 0x3a2a1a, dx, -0.16, 0, { edge: false });
-      H.box(boardR, 0.14, 0.14, 7.6, 0x3a2a1a, dx, -0.16, 0, { edge: false });
-    });
-    boardL.userData.cutOff = new T.Vector3(-1.7, 1.9, 0);
-    boardR.userData.cutOff = new T.Vector3(1.7, 1.9, 0);
-    /* turf slabs (cut parts) */
-    var grassM = H.mat(0xffffff, { map: H.grassTex() });
-    var slabL = H.box(g, 3.2, 0.55, 8.0, 0, -1.25, 2.68, 0, { mat: grassM, rz: 0.64 });
-    var slabR = H.box(g, 3.2, 0.55, 8.0, 0, 1.25, 2.68, 0, { mat: grassM, rz: -0.64 });
-    slabL.userData.cutOff = new T.Vector3(-2.0, 2.1, 0); slabR.userData.cutOff = new T.Vector3(2.0, 2.1, 0);
-    /* ridge pole + chimney ride on the right slab, so they follow it in
-       Cut-out / Architecture instead of floating behind (local coords on
-       slabR; cyl y is base height, so a horizontal pole needs y = cy - h/2) */
-    H.cyl(slabR, 0.07, 0.07, 7.3, 8, darkWood, -1.52, -3.70, 0, { rx: Math.PI / 2 });
-    H.cyl(slabR, 0.11, 0.13, 0.85, 8, 0x5a5348, -0.29, -0.12, -1.5, { rz: 0.64 });
-    var smk = H.smoke(slabR, -0.75, 0.93, -1.5, 0.8); smk.group.visible = false;
-    /* fish-drying rack (toggle) */
-    var rack = H.group(g, -4.7, 0, 2.0); rack.rotation.y = 0.4; rack.visible = false;
-    H.cyl(rack, 0.05, 0.05, 1.9, 6, darkWood, -1.1, 0, 0); H.cyl(rack, 0.05, 0.05, 1.9, 6, darkWood, 1.1, 0, 0);
-    H.cyl(rack, 0.04, 0.04, 2.3, 6, darkWood, 0, 0.6, 0, { rz: Math.PI / 2 }); // centre 1.75 = y + h/2
-    [-0.8, -0.3, 0.25, 0.8].forEach(function (x) {
-      var f = H.group(rack, x, 1.12, 0);
-      H.cone(f, 0.11, 0.55, 6, 0xb9c0bd, 0, 0, 0, { rx: Math.PI, edge: false });
-      H.box(f, 0.16, 0.2, 0.03, 0x9aa39f, -0.08, 0.52, 0, { edge: false });
-    });
-    /* sheep (toggle) */
-    var sheep = H.group(g, 4.3, 0, 2.8); sheep.visible = false;
-    function oneSheep(x, z, ry) {
-      var s = H.group(sheep, x, 0, z); s.rotation.y = ry;
-      H.sphere(s, 0.42, 0xe9e4d4, 0, 0.52, 0, { sy: 0.8 });
-      H.box(s, 0.26, 0.26, 0.3, 0x3a342c, 0.4, 0.48, 0);
-      [[-0.22, -0.14], [-0.22, 0.14], [0.22, -0.14], [0.22, 0.14]].forEach(function (p) {
-        H.cyl(s, 0.035, 0.035, 0.35, 6, 0x3a342c, p[0], 0, p[1]);
-      });
-    }
-    oneSheep(0, 0, 0.4); oneSheep(1.1, 0.7, -0.8); oneSheep(0.4, -1.1, 2.4);
-    /* aurora (toggle) */
-    var aurGeo = new T.PlaneGeometry(17, 3.4, 42, 1);
-    var pos = aurGeo.attributes.position;
-    for (var i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) + Math.sin(pos.getX(i) * 0.55) * 0.8);
-    var aur = new T.Mesh(aurGeo, new T.MeshBasicMaterial({ color: 0x63e6a4, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false }));
-    aur.position.set(0, 8.4, -5.5); aur.rotation.x = 0.25; aur.visible = false; g.add(aur);
-    /* farmyard dressing: path stones, fence, barrels, grass tufts */
-    [[0.2, 4.5], [-0.15, 5.2], [0.15, 5.9]].forEach(function (p) {
-      H.cyl(g, 0.34, 0.38, 0.07, 9, 0x9a958a, p[0], 0, p[1]);
-    });
-    for (var fx = -5.4; fx <= -2.3; fx += 1.03) H.cyl(g, 0.05, 0.06, 0.85, 6, darkWood, fx, 0, 4.7);
-    H.box(g, 3.3, 0.07, 0.07, darkWood, -3.85, 0.62, 4.7, { rz: 0.01 });
-    H.box(g, 3.3, 0.07, 0.07, darkWood, -3.85, 0.3, 4.7, { rz: 0.01 });
-    H.cyl(g, 0.32, 0.28, 0.78, 10, darkWood, 3.15, 0, 3.35);
-    H.cyl(g, 0.32, 0.28, 0.78, 10, darkWood, 3.8, 0, 3.0);
-    /* firewood stack against the side wall + grass tufts on the roof */
-    [[0, 0], [0.4, 0], [0.2, 0.3], [0.05, 0.62]].forEach(function (p) {
-      H.cyl(g, 0.15, 0.15, 1.3, 8, 0x8a6844, -3.05 + p[0] * 0.4, p[1] * 0.5 - 0.5, -1.0 + p[0] * 0.1, { rx: Math.PI / 2 });
-    });
-    [[-0.8, -2.2], [0.5, 0.8], [-0.3, 2.6]].forEach(function (p) {
-      H.cone(slabL, 0.09, 0.3, 5, 0x5d8140, p[0], 0.26, p[1], { edge: false });
-      H.cone(slabR, 0.09, 0.3, 5, 0x5d8140, -p[0], 0.26, -p[1], { edge: false });
-    });
-    [[-4.6, -2.6], [-3.4, 3.9], [4.9, -0.6], [2.8, 5.3], [-5.2, 0.8], [5.4, 4.4], [-2.9, -4.4], [3.9, -3.8]].forEach(function (p) {
-      H.cone(g, 0.1, 0.34, 5, 0x5d8140, p[0], 0, p[1], { edge: false });
-    });
-    /* interior */
-    var inner = H.group(g, 0, 0, 0);
-    H.plane(inner, 3.8, 6.8, 0x8a6844, 0, 0.04, 0);
-    var stove = H.group(inner, 0, 0, -1.2);
-    H.cyl(stove, 0.3, 0.34, 0.9, 10, 0x2e2a26, 0, 0, 0);
-    H.cyl(stove, 0.08, 0.08, 2.2, 8, 0x2e2a26, 0, 0.9, 0);
-    H.box(inner, 0.9, 0.08, 2.2, darkWood, -1.1, 0.78, 1.2);
-    H.cyl(inner, 0.05, 0.05, 0.78, 6, darkWood, -1.1, 0, 0.3); H.cyl(inner, 0.05, 0.05, 0.78, 6, darkWood, -1.1, 0, 2.1);
-    H.box(inner, 0.85, 0.3, 1.9, 0x5d7183, 1.05, 0.12, -2.15);
-    H.box(inner, 0.75, 0.12, 1.75, 0xece7da, 1.05, 0.42, -2.1);
-    H.box(inner, 0.9, 1.1, 0.4, darkWood, -0.45, 0, -2.85);
-    var refs = { doorPivot: doorPivot, smk: smk, rack: rack, sheep: sheep, aur: aur, winMat: winMat, t: 0 };
-    return {
-      group: g, frame: { size: 9.8, cy: 2.2 }, facadeMats: [woodMat],
-      cutParts: [slabL, slabR, boardL, boardR], interior: inner,
-      arch: [
-        { obj: slabL, dir: [-2.4, 1.8, 0], label: 'TURF ROOF', sub: 'living grass, a metre of insulation', anchor: H.anchor(slabL, 0, 0.4, 2.2), lo: [-120, -36] },
-        { obj: slabR, dir: [2.4, 1.8, 0], label: 'TURF, UPPER LAYER', sub: 're-laid every generation', anchor: H.anchor(slabR, 0, 0.4, 2.2), lo: [120, -36] },
-        { obj: boardL, dir: [-1.4, 1.3, 0], label: 'ROOF BOARDS', sub: 'birch boards under the turf', anchor: H.anchor(boardL, 0, 0.3, 2.2), lo: [-120, 14] },
-        { obj: frontG, dir: [0, 0, 2.8], label: 'TIMBER GABLE', sub: 'wood only where rain argues', anchor: H.anchor(frontG, 1.3, 1.7, 0.2), lo: [120, 30] },
-        { obj: stove, dir: [0, 0.8, -0.6], label: 'THE STOVE', sub: 'peat, dung, and driftwood', anchor: H.anchor(stove, 0, 1.0, 0), lo: [-110, 56] },
-        { obj: door, dir: [0, -0.2, 3.4], label: 'THE DOOR', sub: 'driftwood and iron', anchor: H.anchor(doorPivot, 0.5, 1.2, 0.2), lo: [80, 74] }
-      ],
-      toggles: [
-        { id: 'door', grp: 'house', label: 'Open the door', offLabel: 'Close the door', cardT: 'THE GABLE DOOR',
-          cardText: 'Everything comes and goes through this one door in the timber gable: people, sheepdogs, hay, and the coffin when the time comes. The stone-and-turf rest of the house has no other opening to argue with the weather.',
-          anchor: H.anchor(doorPivot, 0.5, 1.4, 0.2),
-          apply: function (inst, on) { refs.doorPivot.userData.target = on ? -1.8 : 0; } },
-        { id: 'fish', label: 'Hang the fish', offLabel: 'Take down the fish', cardT: 'HARÐFISKUR — WIND-DRIED FISH',
-          cardText: 'Cod hung on outdoor racks dries in the cold wind until it is hard as board — harðfiskur, torn off in strips and eaten with butter. The rack, the hjallur, stood beside every turf farm.',
-          anchor: H.anchor(rack, 0, 2.0, 0),
-          apply: function (inst, on) { refs.rack.visible = on; } },
-        { id: 'sheep', label: 'Sheep come home', offLabel: 'Sheep wander off', cardT: 'THE SHEEP',
-          cardText: 'Sheep outnumber Icelanders two to one and spend the summer loose in the highlands. In autumn everyone turns out for the réttir, the round-up — the turf farm’s busiest, happiest week.',
-          anchor: H.anchor(sheep, 0.4, 1.1, 0),
-          apply: function (inst, on) { refs.sheep.visible = on; } },
-        { id: 'aurora', label: 'Northern lights', offLabel: 'Lights fade', cardT: 'NORÐURLJÓS',
-          cardText: 'From September to April the sky over the turf roof does this. The old explanation was swans’ feathers or the armour of the Valkyries; the modern one — charged particles — is no less strange.',
-          anchor: H.anchor(g, -3, 7.8, -4),
-          apply: function (inst, on) { refs.aur.visible = on; } },
-        { id: 'smoke', label: 'Light the stove', offLabel: 'Let it die down', cardT: 'PEAT SMOKE',
-          cardText: 'With little wood to burn, the stove takes peat cut from the bog and dried all summer. Its sweet, earthy smoke was the smell of every Icelandic homecoming for a thousand years.',
-          anchor: H.anchor(g, 1.2, 4.3, -1.5),
-          apply: function (inst, on) { refs.smk.group.visible = on; } },
-        { id: 'lamp', label: 'Light the windows', offLabel: 'Blow out the lamps', cardT: 'LAMPLIGHT IN THE DARK',
-          cardText: 'In mid-winter the sun manages four hours. Lamplight in a turf-house window — fish oil first, then paraffin — was a lighthouse for anyone crossing the home field in the dark.',
-          anchor: H.anchor(frontG, 1.3, 1.3, 0.3),
-          apply: function (inst, on) { refs.winMat.emissive.setHex(on ? 0xd98a2e : 0x000000); } }
-      ],
-      tick: function (dt) {
-        refs.t += dt;
-        var dp = refs.doorPivot, tg = dp.userData.target || 0;
-        dp.rotation.y += (tg - dp.rotation.y) * Math.min(1, dt * 6);
-        if (refs.aur.visible) {
-          refs.aur.rotation.z = Math.sin(refs.t * 0.3) * 0.05;
-          refs.aur.material.opacity = 0.24 + Math.sin(refs.t * 0.7) * 0.08;
-        }
-        refs.smk.update(dt);
+        var d = refs.doorPivot, dtg = d.userData.target || 0;
+        d.rotation.y += (dtg - d.rotation.y) * Math.min(1, dt * 6);
+        refs.lampL.intensity = refs.lampL.userData.on * (1 + Math.sin(t * 5) * 0.05);
+        refs.lampL2.intensity = refs.lampL2.userData.on;
       }
     };
   }

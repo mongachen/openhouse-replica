@@ -1,3 +1,8 @@
 # macOS resource-fork / Finder metadata (this repo lives on an exFAT volume)
 ._*
 .DS_Store
+
+# Qoder Sites：发布产物与本地站点描述文件
+dist/
+*.qoder.site
+*.qoder.site.bak
